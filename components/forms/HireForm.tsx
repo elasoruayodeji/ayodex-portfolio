@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
 import { site, whatsappLink } from "@/lib/site";
+import { CopyButton } from "@/components/CopyButton";
 import { isEmail, isPhone, isUrl, normaliseUrl, type FieldErrors } from "./validation";
 import { FieldError } from "./FieldError";
 
@@ -30,7 +32,7 @@ type Values = {
   name: string;
   email: string;
   phone: string;
-  whatsapp: string;
+  whatsappSameNumber: boolean;
   category: string;
   description: string;
   budget: string;
@@ -38,11 +40,18 @@ type Values = {
   reference: string;
 };
 
+type Handoff = {
+  whatsappUrl: string;
+  mailtoUrl: string;
+  text: string;
+  prefersEmail: boolean;
+};
+
 const empty: Values = {
   name: "",
   email: "",
   phone: "",
-  whatsapp: "",
+  whatsappSameNumber: true,
   category: "",
   description: "",
   budget: "",
@@ -51,23 +60,51 @@ const empty: Values = {
 };
 
 const MAX_DESCRIPTION = 1200;
+const DRAFT_KEY = "ayodex-hire-draft-v1";
 
 export function HireForm() {
   const uid = useId();
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [handoff, setHandoff] = useState("");
+  const [handoff, setHandoff] = useState<Handoff | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
-  const whatsappRef = useRef<HTMLSelectElement>(null);
   const categoryRef = useRef<HTMLSelectElement>(null);
+  const budgetRef = useRef<HTMLSelectElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const referenceRef = useRef<HTMLInputElement>(null);
 
-  function set<K extends keyof Values>(key: K, value: string) {
-    setValues((prev) => ({ ...prev, [key]: value }));
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        const saved = window.sessionStorage.getItem(DRAFT_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as Partial<Values>;
+          setValues({ ...empty, ...parsed });
+        }
+      } catch {
+        /* ignore storage errors */
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  function updateDraft(next: Values) {
+    try {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
+  function set<K extends keyof Values>(key: K, value: Values[K]) {
+    setValues((prev) => {
+      const updated = { ...prev, [key]: value };
+      updateDraft(updated);
+      return updated;
+    });
     if (errors[key]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -77,21 +114,32 @@ export function HireForm() {
     }
   }
 
-  function validate(trimmed: Values): FieldErrors {
+  function clearDraft() {
+    setValues(empty);
+    setErrors({});
+    setHandoff(null);
+    try {
+      window.sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function validate(v: Values): FieldErrors {
     const next: FieldErrors = {};
-    if (!trimmed.name) next.name = "Please add your name.";
-    if (!trimmed.email) next.email = "Please add an email address.";
-    else if (!isEmail(trimmed.email)) next.email = "That email doesn’t look complete.";
-    if (!trimmed.phone) next.phone = "Please add a phone number.";
-    else if (!isPhone(trimmed.phone))
+    if (!v.name.trim()) next.name = "Please add your name.";
+    if (!v.email.trim()) next.email = "Please add an email address.";
+    else if (!isEmail(v.email)) next.email = "That email doesn’t look complete.";
+    if (!v.phone.trim()) next.phone = "Please add a phone number.";
+    else if (!isPhone(v.phone))
       next.phone = "Use digits only, including country code if you can.";
-    if (!trimmed.whatsapp) next.whatsapp = "Let me know whether WhatsApp works on that number.";
-    if (!trimmed.category) next.category = "Choose the closest category.";
-    if (!trimmed.description) next.description = "Tell me briefly what the project is.";
-    else if (trimmed.description.trim().length < 20)
+    if (!v.category) next.category = "Choose the closest category.";
+    if (!v.description.trim())
+      next.description = "Tell me briefly what the project is.";
+    else if (v.description.trim().length < 20)
       next.description = "A sentence or two is enough, but please add a little more.";
-    if (!trimmed.budget) next.budget = "Pick a range, even if it’s “not sure yet”.";
-    if (trimmed.reference && !isUrl(trimmed.reference))
+    if (!v.budget) next.budget = "Pick a range, even if it’s “not sure yet”.";
+    if (v.reference.trim() && !isUrl(v.reference))
       next.reference = "That doesn’t look like a valid URL.";
     return next;
   }
@@ -101,8 +149,8 @@ export function HireForm() {
       name: nameRef,
       email: emailRef,
       phone: phoneRef,
-      whatsapp: whatsappRef,
       category: categoryRef,
+      budget: budgetRef,
       description: descriptionRef,
       reference: referenceRef,
     };
@@ -116,12 +164,11 @@ export function HireForm() {
       "",
       `Name: ${v.name.trim()}`,
       `Email: ${v.email.trim()}`,
-      `Phone: ${v.phone.trim()}`,
-      v.whatsapp ? `WhatsApp available: ${v.whatsapp}` : null,
+      `Phone: ${v.phone.trim()} (${v.whatsappSameNumber ? "WhatsApp available" : "Calls/SMS only"})`,
       `Category: ${v.category}`,
       `Budget: ${v.budget}`,
       `Preferred contact: ${v.contactMethod}`,
-      v.reference ? `Reference website: ${normaliseUrl(v.reference)}` : null,
+      v.reference.trim() ? `Reference website: ${normaliseUrl(v.reference)}` : null,
       "",
       "Project description:",
       v.description.trim(),
@@ -134,14 +181,29 @@ export function HireForm() {
     const next = validate(values);
     setErrors(next);
     if (Object.keys(next).length > 0) {
-      setHandoff("");
+      setHandoff(null);
       focusFirst(next);
       return;
     }
 
-    const url = whatsappLink(buildMessage(values), site.whatsapp.primaryIntl);
-    setHandoff(url);
-    window.open(url, "_blank", "noopener,noreferrer");
+    const text = buildMessage(values);
+    const whatsappUrl = whatsappLink(text, site.whatsapp.primaryIntl);
+    const mailtoUrl = `mailto:${site.email}?subject=${encodeURIComponent(
+      `Project enquiry: ${values.category} (${values.name.trim()})`,
+    )}&body=${encodeURIComponent(text)}`;
+    const prefersEmail = values.contactMethod === "Email";
+
+    setHandoff({ whatsappUrl, mailtoUrl, text, prefersEmail });
+
+    try {
+      if (prefersEmail) {
+        window.location.href = mailtoUrl;
+      } else {
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      }
+    } catch {
+      /* handoff panel provides explicit buttons & copy fallback */
+    }
   }
 
   const field = (key: keyof Values) => ({
@@ -150,6 +212,16 @@ export function HireForm() {
     "aria-invalid": errors[key] ? true : undefined,
     "aria-describedby": errors[key] ? `${uid}-${key}-error` : undefined,
   });
+
+  const hasDraft = Boolean(
+    values.name ||
+      values.email ||
+      values.phone ||
+      values.category ||
+      values.budget ||
+      values.description ||
+      values.reference,
+  );
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
@@ -189,7 +261,7 @@ export function HireForm() {
           <FieldError id={`${uid}-email-error`} message={errors.email} />
         </div>
 
-        <div className="field">
+        <div className="field sm:col-span-2">
           <label className="label" htmlFor={`${uid}-phone`}>
             Phone <span className="req">required</span>
           </label>
@@ -204,26 +276,20 @@ export function HireForm() {
             value={values.phone}
             onChange={(e) => set("phone", e.target.value)}
           />
-          <FieldError id={`${uid}-phone-error`} message={errors.phone} />
-        </div>
-
-        <div className="field">
-          <label className="label" htmlFor={`${uid}-whatsapp`}>
-            WhatsApp available on this number? <span className="req">required</span>
-          </label>
-          <select
-            {...field("whatsapp")}
-            ref={whatsappRef}
-            className="select"
-            value={values.whatsapp}
-            onChange={(e) => set("whatsapp", e.target.value)}
+          <label
+            htmlFor={`${uid}-whatsapp-same`}
+            className="mt-1.5 inline-flex cursor-pointer items-center gap-2 text-[0.825rem] text-ink-2"
           >
-            <option value="">Select an option</option>
-            <option value="Yes">Yes, this number has WhatsApp</option>
-            <option value="No">No</option>
-            <option value="Different number">A different number (I’ll mention it)</option>
-          </select>
-          <FieldError id={`${uid}-whatsapp-error`} message={errors.whatsapp} />
+            <input
+              id={`${uid}-whatsapp-same`}
+              type="checkbox"
+              checked={values.whatsappSameNumber}
+              onChange={(e) => set("whatsappSameNumber", e.target.checked)}
+              className="h-4 w-4 accent-[var(--brand)]"
+            />
+            WhatsApp is available on this number
+          </label>
+          <FieldError id={`${uid}-phone-error`} message={errors.phone} />
         </div>
 
         <div className="field">
@@ -253,6 +319,7 @@ export function HireForm() {
           </label>
           <select
             {...field("budget")}
+            ref={budgetRef}
             className="select"
             value={values.budget}
             onChange={(e) => set("budget", e.target.value)}
@@ -284,7 +351,7 @@ export function HireForm() {
         />
         <div className="flex items-baseline justify-between gap-4">
           <FieldError id={`${uid}-description-error`} message={errors.description} />
-          <span className="ml-auto text-[0.75rem] tabular-nums text-muted-soft">
+          <span className="ml-auto text-[0.75rem] tabular-nums text-ink-3">
             {values.description.length}/{MAX_DESCRIPTION}
           </span>
         </div>
@@ -301,13 +368,8 @@ export function HireForm() {
                 <label
                   key={method}
                   htmlFor={id}
-                  className="cursor-pointer border px-3.5 py-2 text-[0.85rem] transition-colors"
-                  style={{
-                    borderRadius: "var(--r-pill)",
-                    borderColor: active ? "var(--ink)" : "var(--line-strong)",
-                    background: active ? "var(--ink)" : "transparent",
-                    color: active ? "var(--paper)" : "var(--ink)",
-                  }}
+                  className="pill-choice"
+                  data-active={active || undefined}
                 >
                   <input
                     id={id}
@@ -344,37 +406,90 @@ export function HireForm() {
       </div>
 
       <div
-        className="border-t border-line pt-6"
+        className="border-t border-hair pt-6"
         aria-live="polite"
         aria-atomic="true"
       >
-        {handoff ? (
-          <div className="mb-5 border border-line-strong bg-ivory p-4">
-            <p className="text-[0.9rem] font-semibold">WhatsApp has been opened.</p>
-            <p className="mt-1 text-[0.85rem] leading-relaxed text-muted">
-              Your enquiry is pre-filled in a WhatsApp chat with me. It is{" "}
-              <strong>not sent yet</strong>. Review it in WhatsApp and press
-              send. If the tab was blocked, use the link below.
-            </p>
-            <a
-              href={handoff}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-underline mt-3 inline-block text-[0.85rem] font-medium"
+        <AnimatePresence>
+          {handoff ? (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
+              className="mb-5 rounded-[var(--r-card)] border border-hair-strong bg-white p-5"
             >
-              Open WhatsApp with this enquiry
-            </a>
-          </div>
-        ) : null}
+              <p className="text-[0.95rem] font-semibold">
+                {handoff.prefersEmail
+                  ? "Email brief prepared — ready to send."
+                  : "WhatsApp brief prepared — ready to send."}
+              </p>
+              <p className="mt-1 text-[0.85rem] leading-relaxed text-ink-3">
+                Your enquiry is formatted below and <strong>not sent yet</strong>.
+                Send it via{" "}
+                {handoff.prefersEmail ? "your email app" : "WhatsApp"}, switch
+                channels, or copy the full brief to your clipboard.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {handoff.prefersEmail ? (
+                  <>
+                    <a href={handoff.mailtoUrl} className="btn btn-sm">
+                      Open Email app
+                    </a>
+                    <a
+                      href={handoff.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-outline btn-sm"
+                    >
+                      Open WhatsApp ↗
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={handoff.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-sm"
+                    >
+                      Open WhatsApp ↗
+                    </a>
+                    <a href={handoff.mailtoUrl} className="btn btn-outline btn-sm">
+                      Open Email app
+                    </a>
+                  </>
+                )}
+                <CopyButton
+                  value={handoff.text}
+                  label="Copy brief"
+                  copiedLabel="Brief copied"
+                  className="btn-outline"
+                />
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
 
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" className="btn">
-            Continue in WhatsApp
+            {values.contactMethod === "Email"
+              ? "Prepare Email brief"
+              : "Continue in WhatsApp"}
             <span aria-hidden="true">→</span>
           </button>
-          <p className="max-w-[42ch] text-[0.8rem] leading-relaxed text-muted">
-            Nothing is submitted from this page. The button opens WhatsApp with
-            your answers filled in so you can send them yourself.
+          {hasDraft ? (
+            <button
+              type="button"
+              onClick={clearDraft}
+              className="link-quiet text-[0.85rem]"
+            >
+              Clear draft
+            </button>
+          ) : null}
+          <p className="max-w-[42ch] text-[0.8rem] leading-relaxed text-ink-3">
+            Drafts save locally in this browser tab. Nothing leaves this page
+            until you send it in WhatsApp or Email.
           </p>
         </div>
       </div>

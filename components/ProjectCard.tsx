@@ -32,7 +32,7 @@ export function ProjectCard({
           </div>
         </div>
 
-        <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-line pt-3">
+        <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-hair pt-3">
           <span className="eyebrow">{project.tag}</span>
           <span className="index-num">{project.year}</span>
         </div>
@@ -41,7 +41,7 @@ export function ProjectCard({
           <span className="link-underline">{project.name}</span>
         </h3>
 
-        <p className="mt-2 max-w-[46ch] text-[0.925rem] leading-relaxed text-muted">
+        <p className="mt-2 max-w-[46ch] text-[0.925rem] leading-relaxed text-ink-3">
           {project.summary}
         </p>
 
@@ -56,7 +56,7 @@ export function ProjectCard({
           ) : null}
         </ul>
 
-        <p className="mt-4 inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-forest">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-brand">
           View case study
           <span
             aria-hidden="true"

@@ -3,7 +3,9 @@ import { Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { BackToTop } from "@/components/BackToTop";
 import { StructuredData } from "@/components/StructuredData";
+import { MotionProvider } from "@/components/MotionProvider";
 import { site } from "@/lib/site";
 
 /*
@@ -72,7 +74,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbfaf6",
+  themeColor: "#ffffff",
   colorScheme: "light",
 };
 
@@ -83,12 +85,15 @@ export default function RootLayout({
     <html lang="en" className={accent.variable}>
       <body>
         <StructuredData />
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <MotionProvider>
+          <a className="skip-link" href="#main">
+            Skip to content
+          </a>
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <SiteFooter />
+          <BackToTop />
+        </MotionProvider>
       </body>
     </html>
   );

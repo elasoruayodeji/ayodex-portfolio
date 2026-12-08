@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Portrait } from "@/components/Portrait";
 import { Reveal } from "@/components/Reveal";
 import { StatusPill } from "@/components/StatusPill";
-import { projects } from "@/lib/projects";
+import { projects, projectStats } from "@/lib/projects";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -91,6 +91,21 @@ const timeline = [
   },
 ];
 
+const exploring = [
+  {
+    title: "Static-first Next.js architecture",
+    body: "Keeping public routes fast and self-contained without unnecessary server complexity.",
+  },
+  {
+    title: "Restrained motion & accessibility",
+    body: "Using layout transitions and micro-interactions that respect reduced-motion preferences.",
+  },
+  {
+    title: "Practical commerce tooling",
+    body: "Building lightweight storefront and enquiry workflows tailored for Nigerian businesses.",
+  },
+];
+
 export default function AboutPage() {
   return (
     <>
@@ -115,17 +130,17 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="md:col-span-4 md:col-start-9">
-            <dl className="space-y-3 border-t border-line pt-4 text-[0.85rem]">
+            <dl className="space-y-3 border-t border-hair pt-4 text-[0.85rem]">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Based</dt>
+                <dt className="text-ink-3">Based</dt>
                 <dd>{site.location}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Working</dt>
+                <dt className="text-ink-3">Working</dt>
                 <dd>Remotely, worldwide</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Focus</dt>
+                <dt className="text-ink-3">Focus</dt>
                 <dd className="text-right">Web products</dd>
               </div>
             </dl>
@@ -137,7 +152,7 @@ export default function AboutPage() {
         <div className="shell grid gap-10 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
             <h2 className="eyebrow">The short version</h2>
-            <p className="display-sm mt-3 max-w-[16ch] text-[1.65rem]">
+            <p className="display-sm mt-3 max-w-[16ch]">
               Technical, not agency-trained. Self-directed, not self-declared.
             </p>
           </div>
@@ -174,12 +189,12 @@ export default function AboutPage() {
           <div className="grid gap-6 md:grid-cols-12">
             <div className="md:col-span-4">
               <h2 className="eyebrow">Approach</h2>
-              <p className="display-sm mt-3 max-w-[16ch] text-[1.65rem]">
+              <p className="display-sm mt-3 max-w-[16ch]">
                 Four things I try to hold to.
               </p>
             </div>
             <div className="md:col-span-7 md:col-start-6">
-              <ol className="border-t border-line">
+              <ol className="border-t border-hair">
                 {[
                   {
                     title: "Start with what it has to do",
@@ -200,14 +215,14 @@ export default function AboutPage() {
                 ].map((item, i) => (
                   <li
                     key={item.title}
-                    className="grid gap-2 border-b border-line py-5 sm:grid-cols-[2rem_1fr] sm:gap-4"
+                    className="grid gap-2 border-b border-hair py-5 sm:grid-cols-[2rem_1fr] sm:gap-4"
                   >
-                    <span className="text-[0.7rem] tabular-nums text-muted-soft">
+                    <span className="text-[0.7rem] tabular-nums text-ink-3">
                       0{i + 1}
                     </span>
                     <div>
                       <h3 className="title text-[1.1rem]">{item.title}</h3>
-                      <p className="mt-1 max-w-[54ch] text-[0.9rem] leading-relaxed text-muted">
+                      <p className="mt-1 max-w-[54ch] text-[0.9rem] leading-relaxed text-ink-3">
                         {item.body}
                       </p>
                     </div>
@@ -230,11 +245,11 @@ export default function AboutPage() {
           <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {capabilities.map((group, i) => (
               <Reveal key={group.title} delay={i * 60}>
-                <div className="border-t border-line pt-4">
+                <div className="border-t border-hair pt-4">
                   <h3 className="title text-[1.05rem]">{group.title}</h3>
                   <ul className="mt-3 space-y-1.5">
                     {group.items.map((item) => (
-                      <li key={item} className="text-[0.85rem] text-muted">
+                      <li key={item} className="text-[0.85rem] text-ink-3">
                         {item}
                       </li>
                     ))}
@@ -243,35 +258,53 @@ export default function AboutPage() {
               </Reveal>
             ))}
           </div>
-          <p className="mt-10 max-w-[62ch] text-[0.85rem] leading-relaxed text-muted">
-            Python appears here because of DEX and the PREDICTA engine. I do not
-            claim backend or infrastructure depth beyond what those projects
-            demonstrate.
+          <p className="mt-10 max-w-[62ch] text-[0.85rem] leading-relaxed text-ink-3">
+            Outside the web stack listed above, Python appears in the desktop
+            voice pipeline for DEX. Every front-end tool here is used directly in
+            the deployed projects on this site.
           </p>
         </div>
       </section>
 
       <section className="shell py-16 md:py-20">
         <Reveal>
-          <h2 className="eyebrow">So far</h2>
-          <ol className="mt-6 border-t border-line">
-            {timeline.map((item) => (
-              <li
-                key={item.year}
-                className="grid gap-2 border-b border-line py-6 md:grid-cols-12 md:gap-8"
-              >
-                <span className="text-[0.8rem] tabular-nums text-muted md:col-span-2">
-                  {item.year}
-                </span>
-                <h3 className="title text-[1.2rem] md:col-span-4">
-                  {item.title}
-                </h3>
-                <p className="max-w-[56ch] text-[0.9rem] leading-relaxed text-muted md:col-span-6">
-                  {item.body}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <div className="grid gap-12 md:grid-cols-12 md:gap-8">
+            <div className="md:col-span-7">
+              <h2 className="eyebrow">So far</h2>
+              <ol className="mt-6 border-t border-hair">
+                {timeline.map((item) => (
+                  <li
+                    key={item.year}
+                    className="grid gap-2 border-b border-hair py-6 md:grid-cols-12 md:gap-6"
+                  >
+                    <span className="text-[0.8rem] tabular-nums text-ink-3 md:col-span-3">
+                      {item.year}
+                    </span>
+                    <div className="md:col-span-9">
+                      <h3 className="title text-[1.15rem]">{item.title}</h3>
+                      <p className="mt-1.5 max-w-[54ch] text-[0.9rem] leading-relaxed text-ink-3">
+                        {item.body}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="md:col-span-4 md:col-start-9">
+              <h2 className="eyebrow">Currently exploring</h2>
+              <ul className="mt-6 space-y-5 border-t border-hair pt-6">
+                {exploring.map((item) => (
+                  <li key={item.title}>
+                    <h3 className="title text-[1.05rem]">{item.title}</h3>
+                    <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-3">
+                      {item.body}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </Reveal>
       </section>
 
@@ -283,13 +316,14 @@ export default function AboutPage() {
                 <h2 className="display-sm max-w-[24ch]">
                   The work is the argument. Here it is.
                 </h2>
-                <p className="mt-3 max-w-[46ch] text-[0.925rem] text-muted">
-                  Seven projects, each with its real status and its real stack.
+                <p className="mt-3 max-w-[46ch] text-[0.925rem] text-ink-3">
+                  {projectStats.total} projects, each with its real status and its
+                  real stack.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link href="/work" className="btn">
-                  See the work
+                  See all {projectStats.total} projects
                 </Link>
                 <Link href="/hire" className="btn btn-outline">
                   Start a project
@@ -299,7 +333,7 @@ export default function AboutPage() {
           </Reveal>
 
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {projects.slice(0, 4).map((project) => (
+            {projects.slice(4).concat(projects.slice(0, 1)).map((project) => (
               <li key={project.slug}>
                 <Link href={`/work/${project.slug}`} className="group block no-underline">
                   <div className="frame frame-hover">
@@ -315,7 +349,7 @@ export default function AboutPage() {
                       />
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between gap-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="title text-[1.05rem]">
                       <span className="link-underline">{project.name}</span>
                     </h3>

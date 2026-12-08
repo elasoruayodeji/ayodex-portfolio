@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/Reveal";
 import { StatusPill } from "@/components/StatusPill";
+import { CaseStudyGallery } from "@/components/CaseStudyGallery";
 import { projects, getProject } from "@/lib/projects";
 import { site } from "@/lib/site";
 
@@ -38,8 +39,27 @@ export default async function CaseStudyPage({ params }: Params) {
   const index = projects.findIndex((p) => p.slug === project.slug);
   const next = projects[(index + 1) % projects.length];
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+      { "@type": "ListItem", position: 2, name: "Work", item: `${site.url}/work` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: project.name,
+        item: `${site.url}/work/${project.slug}`,
+      },
+    ],
+  };
+
   return (
     <article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <header className="shell pt-10 md:pt-14">
         <Link href="/work" className="link-quiet inline-flex min-h-9 items-center text-[0.85rem]">
           <span aria-hidden="true" className="mr-1">←</span> All work
@@ -53,13 +73,24 @@ export default async function CaseStudyPage({ params }: Params) {
             <h1 className="display mt-3">{project.name}</h1>
             <p className="lede mt-6">{project.summary}</p>
           </div>
-          <div className="md:col-span-4 md:flex md:justify-end md:pb-2">
+          <div className="flex flex-wrap items-center gap-3 md:col-span-4 md:justify-end md:pb-2">
             <StatusPill status={project.status} />
+            {project.liveUrl ? (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-sm"
+              >
+                Visit live site
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
           </div>
         </div>
 
         {project.relationship ? (
-          <p className="mt-6 border-l-2 border-forest/40 pl-4 text-[0.8rem] text-muted">
+          <p className="mt-6 border-l-2 border-brand-line pl-4 text-[0.8rem] text-ink-3">
             {project.relationship}
           </p>
         ) : null}
@@ -128,7 +159,7 @@ export default async function CaseStudyPage({ params }: Params) {
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1 w-3 shrink-0 bg-forest/60"
+                      className="mt-2 h-1 w-3 shrink-0 bg-brand/60"
                     />
                     <span>{feature}</span>
                   </li>
@@ -139,13 +170,13 @@ export default async function CaseStudyPage({ params }: Params) {
             {project.decisions.length ? (
               <Reveal>
                 <h2 className="heading mt-12">Decisions</h2>
-                <div className="mt-4 space-y-7 border-l border-line-forest pl-6">
+                <div className="mt-4 space-y-7 border-l border-brand-line pl-6">
                   {project.decisions.map((decision) => (
                     <div key={decision.title}>
                       <h3 className="title text-[1.15rem]">
                         {decision.title}
                       </h3>
-                      <p className="mt-1.5 max-w-[56ch] text-[0.925rem] leading-relaxed text-muted">
+                      <p className="mt-1.5 max-w-[56ch] text-[0.925rem] leading-relaxed text-ink-3">
                         {decision.body}
                       </p>
                     </div>
@@ -156,9 +187,9 @@ export default async function CaseStudyPage({ params }: Params) {
           </div>
 
           <aside className="md:col-span-4 md:col-start-9">
-            <div className="sticky top-28 border-t border-line pt-5">
+            <div className="sticky top-28 border-t border-hair pt-5">
               <h2 className="eyebrow">Links</h2>
-              <ul className="mt-3 space-y-3 text-[0.9rem] text-forest">
+              <ul className="mt-3 space-y-3 text-[0.9rem] text-brand">
                 {project.liveUrl ? (
                   <li>
                     <a
@@ -174,7 +205,7 @@ export default async function CaseStudyPage({ params }: Params) {
                     </a>
                   </li>
                 ) : (
-                  <li className="text-muted">No public deployment</li>
+                  <li className="text-ink-3">No public deployment</li>
                 )}
                 {project.repoUrl ? (
                   <li>
@@ -202,7 +233,7 @@ export default async function CaseStudyPage({ params }: Params) {
                 ))}
               </ul>
 
-              <p className="mt-8 text-[0.8rem] leading-relaxed text-muted">
+              <p className="mt-8 text-[0.8rem] leading-relaxed text-ink-3">
                 Everything on this page comes from the public repository or the
                 live deployment. No usage, revenue or client figures are
                 implied.
@@ -212,12 +243,12 @@ export default async function CaseStudyPage({ params }: Params) {
         </div>
       </div>
 
-      {project.slug === "hmd-gadgets" ? (
+      {project.video ? (
         <section className="shell pb-14" aria-label="Promotional video">
           <div className="frame bg-ink">
             <video
-              src="/images/work/hmd-gadgets/promo.mp4"
-              poster="/images/work/hmd-gadgets/poster.jpg"
+              src={project.video.src}
+              poster={project.video.poster}
               controls
               muted
               loop
@@ -228,40 +259,15 @@ export default async function CaseStudyPage({ params }: Params) {
               Your browser does not support video playback.
             </video>
           </div>
-          <p className="mt-3 text-[0.8rem] text-muted">
-            Ten-second promotional video, AI-assisted and produced in Gemini.
-          </p>
+          {project.video.caption ? (
+            <p className="mt-3 text-[0.8rem] text-ink-3">
+              {project.video.caption}
+            </p>
+          ) : null}
         </section>
       ) : null}
 
-      {project.gallery.length ? (
-        <section className="shell pb-16" aria-label="Project screenshots">
-          <div className="space-y-10 border-t border-line pt-10">
-            {project.gallery.map((shot) => (
-              <figure key={shot.src}>
-                <div className="frame">
-                  <div style={{ aspectRatio: shot.ratio }}>
-                    <Image
-                      src={shot.src}
-                      alt={shot.alt}
-                      width={1600}
-                      height={Math.round(1600 / shot.ratio)}
-                      sizes="100vw"
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
-                {shot.caption ? (
-                  <figcaption className="mt-3 text-[0.8rem] text-muted">
-                    {shot.caption}
-                  </figcaption>
-                ) : null}
-              </figure>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <CaseStudyGallery gallery={project.gallery} />
 
       <section className="band-ivory">
         <div className="shell py-12 md:py-14">

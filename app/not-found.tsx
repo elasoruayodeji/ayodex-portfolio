@@ -19,6 +19,12 @@ export default function NotFound() {
         <Link href="/work" className="btn btn-outline">
           See the work
         </Link>
+        <Link href="/hire" className="btn btn-outline">
+          Start a project
+        </Link>
+        <Link href="/contact" className="btn btn-outline">
+          Contact
+        </Link>
       </div>
       <div className="mt-14 grid max-w-2xl gap-4 border-t border-line pt-6 sm:grid-cols-2">
         <div>

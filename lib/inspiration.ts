@@ -1,4 +1,4 @@
-export type BranchId = "people" | "craft" | "works" | "ideas";
+export type BranchId = "people" | "craft" | "ideas";
 
 export type InfluenceEntry = {
   id: string;
@@ -97,8 +97,3 @@ export const branches: Branch[] = [
     ],
   },
 ];
-
-export const totalEntries = branches.reduce(
-  (count, branch) => count + branch.entries.length,
-  0,
-);

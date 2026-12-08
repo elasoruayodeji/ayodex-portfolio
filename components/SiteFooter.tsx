@@ -13,8 +13,6 @@ const elsewhere = [
 
 const startHere = [
   { href: "/hire", label: "Start a project" },
-  { href: "/work", label: "Selected work" },
-  { href: "/about", label: "About" },
 ];
 
 export function SiteFooter() {

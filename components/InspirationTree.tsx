@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
 import { branches, type InfluenceEntry } from "@/lib/inspiration";
 
 /**
@@ -185,6 +186,27 @@ const mobileTrunkPath = `M ${M_X - 9} ${M_BASE}
 export function InspirationTree({ me }: { me?: string | null }) {
   const uid = useId().replace(/[:]/g, "");
   const [open, setOpen] = useState<string | null>(null);
+  const treeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(null);
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (treeRef.current && !treeRef.current.contains(e.target as Node)) {
+        setOpen(null);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   /*
    * Mobile limb per branch: Addy (engineering) on the highest limb, Elon
@@ -213,7 +235,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
   const openEntry = tips.find((t) => t.entry.id === open)?.entry ?? null;
 
   return (
-    <div className={`tree tree--${uid}`}>
+    <div ref={treeRef} className={`tree tree--${uid}`}>
       {/*
         The frame is exactly the drawing's box, on both compositions, and all
         percentage-positioned pieces (root, portraits) sit inside it. Without
@@ -466,23 +488,34 @@ export function InspirationTree({ me }: { me?: string | null }) {
                   <p className="tree-tip-role">{tip.entry.role}</p>
                 </div>
 
-                <div id={panelId} className="tree-tip-panel" hidden={!isOpen}>
-                  <p className="tree-tip-note">{tip.entry.note}</p>
-                  {tip.entry.link ? (
-                    <a
-                      href={tip.entry.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tree-tip-link"
+                <AnimatePresence>
+                  {isOpen ? (
+                    <motion.div
+                      id={panelId}
+                      className="tree-tip-panel"
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                      transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
                     >
-                      {tip.entry.linkLabel ?? tip.entry.link}
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                      <p className="tree-tip-note">{tip.entry.note}</p>
+                      {tip.entry.link ? (
+                        <a
+                          href={tip.entry.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tree-tip-link"
+                        >
+                          {tip.entry.linkLabel ?? tip.entry.link}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : null}
+                      {tip.entry.imageCredit ? (
+                        <p className="tree-tip-credit">{tip.entry.imageCredit}</p>
+                      ) : null}
+                    </motion.div>
                   ) : null}
-                  {tip.entry.imageCredit ? (
-                    <p className="tree-tip-credit">{tip.entry.imageCredit}</p>
-                  ) : null}
-                </div>
+                </AnimatePresence>
               </li>
             );
           })}
@@ -495,44 +528,59 @@ export function InspirationTree({ me }: { me?: string | null }) {
         rendered for desktop inside each tip, so both stay in sync.
       */}
       <div className="tree-detail" aria-live="polite">
-        {openEntry ? (
-          <>
-            <div className="tree-detail-head">
-              <div>
-                <p className="tree-detail-name">{openEntry.name}</p>
-                <p className="tree-detail-role">{openEntry.role}</p>
+        <AnimatePresence mode="wait">
+          {openEntry ? (
+            <motion.div
+              key={openEntry.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
+            >
+              <div className="tree-detail-head">
+                <div>
+                  <p className="tree-detail-name">{openEntry.name}</p>
+                  <p className="tree-detail-role">{openEntry.role}</p>
+                </div>
+                <button
+                  type="button"
+                  className="tree-detail-close"
+                  onClick={() => setOpen(null)}
+                  aria-label={`Close details for ${openEntry.name}`}
+                >
+                  Close
+                </button>
               </div>
-              <button
-                type="button"
-                className="tree-detail-close"
-                onClick={() => setOpen(null)}
-                aria-label={`Close details for ${openEntry.name}`}
-              >
-                Close
-              </button>
-            </div>
-            <p className="tree-tip-note">{openEntry.note}</p>
-            {openEntry.link ? (
-              <a
-                href={openEntry.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="tree-tip-link"
-              >
-                {openEntry.linkLabel ?? openEntry.link}
-                <span aria-hidden="true">↗</span>
-              </a>
-            ) : null}
-            {openEntry.imageCredit ? (
-              <p className="tree-tip-credit">{openEntry.imageCredit}</p>
-            ) : null}
-          </>
-        ) : (
-          <p className="tree-detail-empty">
-            Tap a portrait to read why that person is on the tree. They are here
-            for their work, not because they know me.
-          </p>
-        )}
+              <p className="tree-tip-note">{openEntry.note}</p>
+              {openEntry.link ? (
+                <a
+                  href={openEntry.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tree-tip-link"
+                >
+                  {openEntry.linkLabel ?? openEntry.link}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : null}
+              {openEntry.imageCredit ? (
+                <p className="tree-tip-credit">{openEntry.imageCredit}</p>
+              ) : null}
+            </motion.div>
+          ) : (
+            <motion.p
+              key="empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="tree-detail-empty"
+            >
+              Tap a portrait to read why that person is on the tree. They are here
+              for their work, not because they know me.
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

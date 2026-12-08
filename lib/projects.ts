@@ -13,6 +13,12 @@ export type ProjectShot = {
   caption?: string;
 };
 
+export type ProjectVideo = {
+  src: string;
+  poster: string;
+  caption?: string;
+};
+
 export type Project = {
   slug: string;
   name: string;
@@ -32,6 +38,7 @@ export type Project = {
   featured: boolean;
   cover: ProjectShot;
   gallery: ProjectShot[];
+  video?: ProjectVideo;
   /** Shown on the case study under "Decisions". Only evidence-backed notes. */
   decisions: { title: string; body: string }[];
   /** Flags an unconfirmed relationship label so nothing is overstated. */
@@ -383,6 +390,11 @@ export const projects: Project[] = [
       ratio: 16 / 9,
     },
     gallery: [],
+    video: {
+      src: "/images/work/hmd-gadgets/promo.mp4",
+      poster: "/images/work/hmd-gadgets/poster.jpg",
+      caption: "Ten-second promotional video, AI-assisted and produced in Gemini.",
+    },
     decisions: [
       {
         title: "Reprompt rather than settle",
@@ -394,12 +406,12 @@ export const projects: Project[] = [
 
 export const featuredProjects = projects.filter((p) => p.featured);
 
+export const projectStats = {
+  total: projects.length,
+  liveUrls: projects.filter((p) => Boolean(p.liveUrl)).length,
+  liveStatuses: projects.filter((p) => p.status === "Live").length,
+};
+
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);
 }
-
-/** The one project that has a playable video asset. */
-export const promoVideo = {
-  src: "/images/work/hmd-gadgets/promo.mp4",
-  poster: "/images/work/hmd-gadgets/poster.jpg",
-};

@@ -1,33 +1,75 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
 import { site, whatsappLink } from "@/lib/site";
+import { CopyButton } from "@/components/CopyButton";
 import { isEmail, type FieldErrors } from "./validation";
 import { FieldError } from "./FieldError";
 
 type Values = { name: string; email: string; subject: string; message: string };
+type Handoff = { whatsappUrl: string; mailtoUrl: string; text: string };
 
 const empty: Values = { name: "", email: "", subject: "", message: "" };
+const DRAFT_KEY = "ayodex-contact-draft-v1";
 
 export function ContactForm() {
   const uid = useId();
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [handoff, setHandoff] = useState("");
+  const [handoff, setHandoff] = useState<Handoff | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const subjectRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        const saved = window.sessionStorage.getItem(DRAFT_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as Partial<Values>;
+          setValues({ ...empty, ...parsed });
+        }
+      } catch {
+        /* ignore storage errors */
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  function updateDraft(next: Values) {
+    try {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
   function set<K extends keyof Values>(key: K, value: string) {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    setValues((prev) => {
+      const updated = { ...prev, [key]: value };
+      updateDraft(updated);
+      return updated;
+    });
     if (errors[key]) {
       setErrors((prev) => {
         const next = { ...prev };
         delete next[key];
         return next;
       });
+    }
+  }
+
+  function clearDraft() {
+    setValues(empty);
+    setErrors({});
+    setHandoff(null);
+    try {
+      window.sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
     }
   }
 
@@ -48,7 +90,7 @@ export function ContactForm() {
     const next = validate(values);
     setErrors(next);
     if (Object.keys(next).length) {
-      setHandoff("");
+      setHandoff(null);
       const order = [nameRef, emailRef, subjectRef, messageRef];
       const first = ["name", "email", "subject", "message"].findIndex(
         (key) => next[key],
@@ -57,7 +99,7 @@ export function ContactForm() {
       return;
     }
 
-    const message = [
+    const text = [
       "Message via AYODEX Labs website",
       "",
       `Name: ${values.name.trim()}`,
@@ -67,13 +109,27 @@ export function ContactForm() {
       values.message.trim(),
     ].join("\n");
 
-    const url = whatsappLink(message, site.whatsapp.primaryIntl);
-    setHandoff(url);
-    window.open(url, "_blank", "noopener,noreferrer");
+    const whatsappUrl = whatsappLink(text, site.whatsapp.primaryIntl);
+    const mailtoUrl = `mailto:${site.email}?subject=${encodeURIComponent(
+      values.subject.trim(),
+    )}&body=${encodeURIComponent(text)}`;
+
+    setHandoff({ whatsappUrl, mailtoUrl, text });
+    try {
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      /* handoff card provides direct links & copy fallback */
+    }
   }
 
   const invalid = (key: keyof Values) =>
-    errors[key] ? { "aria-invalid": true as const, "aria-describedby": `${uid}-${key}-error` } : {};
+    errors[key]
+      ? { "aria-invalid": true as const, "aria-describedby": `${uid}-${key}-error` }
+      : {};
+
+  const hasDraft = Boolean(
+    values.name || values.email || values.subject || values.message,
+  );
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
@@ -150,40 +206,69 @@ export function ContactForm() {
         />
         <div className="flex items-baseline justify-between gap-4">
           <FieldError id={`${uid}-message-error`} message={errors.message} />
-          <span className="ml-auto text-[0.75rem] tabular-nums text-muted-soft">
+          <span className="ml-auto text-[0.75rem] tabular-nums text-ink-3">
             {values.message.length}/1500
           </span>
         </div>
       </div>
 
-      <div className="border-t border-line pt-6" aria-live="polite" aria-atomic="true">
-        {handoff ? (
-          <div className="mb-5 border border-line-strong bg-ivory p-4">
-            <p className="text-[0.9rem] font-semibold">WhatsApp has been opened.</p>
-            <p className="mt-1 text-[0.85rem] leading-relaxed text-muted">
-              Your message is written out in the chat but{" "}
-              <strong>not sent</strong>. Check it and press send in WhatsApp. If
-              the tab did not open, use the link below.
-            </p>
-            <a
-              href={handoff}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-underline mt-3 inline-block text-[0.85rem] font-medium"
+      <div className="border-t border-hair pt-6" aria-live="polite" aria-atomic="true">
+        <AnimatePresence>
+          {handoff ? (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
+              className="mb-5 rounded-[var(--r-card)] border border-hair-strong bg-white p-5"
             >
-              Open WhatsApp with this message
-            </a>
-          </div>
-        ) : null}
+              <p className="text-[0.95rem] font-semibold">
+                Message prepared — ready for you to send.
+              </p>
+              <p className="mt-1 text-[0.85rem] leading-relaxed text-ink-3">
+                Nothing is sent automatically from this page. Review and press
+                send in WhatsApp, open your email client, or copy the message.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <a
+                  href={handoff.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm"
+                >
+                  Open WhatsApp ↗
+                </a>
+                <a href={handoff.mailtoUrl} className="btn btn-outline btn-sm">
+                  Open Email app
+                </a>
+                <CopyButton
+                  value={handoff.text}
+                  label="Copy message"
+                  copiedLabel="Message copied"
+                  className="btn-outline"
+                />
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
 
         <div className="flex flex-wrap items-center gap-4">
           <button type="submit" className="btn">
-            Continue in WhatsApp
+            Prepare message
             <span aria-hidden="true">→</span>
           </button>
-          <p className="max-w-[42ch] text-[0.8rem] leading-relaxed text-muted">
-            This form does not submit anything to a server. It builds a message
-            and opens WhatsApp so you can review and send it.
+          {hasDraft ? (
+            <button
+              type="button"
+              onClick={clearDraft}
+              className="link-quiet text-[0.85rem]"
+            >
+              Clear draft
+            </button>
+          ) : null}
+          <p className="max-w-[42ch] text-[0.8rem] leading-relaxed text-ink-3">
+            This form saves your draft locally in this tab and prepares a
+            WhatsApp or email message for you to send.
           </p>
         </div>
       </div>

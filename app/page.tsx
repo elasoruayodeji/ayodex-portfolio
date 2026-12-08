@@ -3,7 +3,8 @@ import { Portrait } from "@/components/Portrait";
 import { TechMarquee } from "@/components/TechMarquee";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal } from "@/components/Reveal";
-import { featuredProjects } from "@/lib/projects";
+import { LocalTime } from "@/components/LocalTime";
+import { featuredProjects, projectStats } from "@/lib/projects";
 import { site, whatsappLink } from "@/lib/site";
 
 const services = [
@@ -99,8 +100,11 @@ export default function HomePage() {
           <p className="accent text-[1.35rem] leading-tight text-brand">
             {site.tagline}
           </p>
-          <p className="text-[0.8rem] text-muted">
-            Currently available for select projects ·{" "}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] text-ink-3">
+            <span>Currently available for select projects</span>
+            <span aria-hidden="true">·</span>
+            <LocalTime />
+            <span aria-hidden="true">·</span>
             <a
               href={site.whatsapp.primaryUrl}
               target="_blank"
@@ -183,20 +187,20 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
+              <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-hair pt-6 sm:grid-cols-4">
                 {[
-                  ["7", "Case studies"],
-                  ["4", "Live deployments"],
+                  [String(projectStats.total), "Case studies"],
+                  [String(projectStats.liveUrls), "Live URLs"],
                   ["2025", "First shipped"],
                   ["NG", "Based in Nigeria"],
                 ].map(([value, label]) => (
                   <div key={label}>
                     <dt className="sr-only">{label}</dt>
                     <dd>
-                      <span className="note block text-[1.9rem] leading-none text-forest">
+                      <span className="note block text-[1.9rem] leading-none text-brand">
                         {value}
                       </span>
-                      <span className="mt-1.5 block text-[0.75rem] uppercase tracking-[0.1em] text-muted">
+                      <span className="mt-1.5 block text-[0.75rem] uppercase tracking-[0.1em] text-ink-3">
                         {label}
                       </span>
                     </dd>
@@ -267,7 +271,7 @@ export default function HomePage() {
         <div className="shell">
           <Reveal>
             <p className="eyebrow eyebrow-invert">How I work</p>
-            <h2 id="approach-heading" className="display-sm mt-3 max-w-[22ch] text-[var(--paper)]">
+            <h2 id="approach-heading" className="display-sm mt-3 max-w-[22ch] text-white">
               Three rules that shape everything I ship.
             </h2>
           </Reveal>
@@ -275,14 +279,14 @@ export default function HomePage() {
           <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {approach.map((item, i) => (
               <Reveal key={item.title} delay={i * 70}>
-                <div className="border-t border-[rgba(247,245,239,0.2)] pt-5">
-                  <span className="index-num text-[var(--citron)]">
+                <div className="border-t border-white/20 pt-5">
+                  <span className="index-num text-[var(--brand-tint)]">
                     0{i + 1}
                   </span>
-                  <h3 className="title mt-2.5 text-[1.25rem] text-[var(--paper)]">
+                  <h3 className="title mt-2.5 text-[1.25rem] text-white">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[0.9rem] leading-relaxed text-[rgba(247,245,239,0.74)]">
+                  <p className="mt-2 text-[0.9rem] leading-relaxed text-white/75">
                     {item.body}
                   </p>
                 </div>
@@ -365,17 +369,6 @@ export default function HomePage() {
             </Reveal>
           </div>
         </div>
-
-        <Reveal>
-          <div className="mt-16 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-baseline sm:justify-between">
-            <p className="font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight">
-              I build. I design. I experiment.
-            </p>
-            <p className="text-[0.8rem] uppercase tracking-[0.14em] text-muted">
-              Nigeria · working remotely
-            </p>
-          </div>
-        </Reveal>
       </section>
     </>
   );

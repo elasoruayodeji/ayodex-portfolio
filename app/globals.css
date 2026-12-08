@@ -607,13 +607,13 @@ a:hover > .frame,
 
 .site-bar {
   border-bottom: 1px solid transparent;
-  background: var(--paper);
+  background: var(--white);
   transition: background 300ms var(--ease), border-color 300ms var(--ease);
 }
 
 .site-bar[data-stuck="true"] {
-  border-bottom-color: var(--line);
-  background: rgba(250, 248, 243, 0.94);
+  border-bottom-color: var(--hair);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: saturate(140%) blur(10px);
 }
 
@@ -634,7 +634,7 @@ a:hover > .frame,
   height: 2px;
   width: 100%;
   border-radius: 2px;
-  background: var(--forest);
+  background: var(--brand);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 240ms var(--ease);
@@ -644,13 +644,69 @@ a:hover > .frame,
   color: var(--ink);
 }
 
-.nav-link:hover::after,
-.nav-link[aria-current="page"]::after {
+.nav-link:hover::after {
   transform: scaleX(1);
 }
 
 .nav-link[aria-current="page"] {
   color: var(--ink);
+}
+
+/* Interactive choice pills (forms & work filters). */
+.pill-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-pill);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    color 180ms var(--ease);
+}
+
+.pill-choice:hover {
+  border-color: var(--ink);
+}
+
+.pill-choice[data-active="true"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--white);
+}
+
+/* Interactive support tier selector cards. */
+.tier-card {
+  width: 100%;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-card);
+  background: var(--white);
+  padding: 0.85rem 1rem;
+  text-align: center;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--ease),
+    background-color 180ms var(--ease),
+    box-shadow 180ms var(--ease);
+}
+
+.tier-card:hover {
+  border-color: var(--brand-line);
+}
+
+.tier-card[data-active="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  box-shadow: 0 0 0 1px var(--brand);
 }
 
 /* Homepage showcase: single column on phones, three even columns from 1024px. */
@@ -1087,8 +1143,8 @@ a:hover > .brand-mark {
   border-radius: 50%;
   background: radial-gradient(
     circle at 58% 42%,
-    rgba(105, 2, 2, 0.1) 0%,
-    rgba(105, 2, 2, 0.05) 46%,
+    rgba(105, 2, 2, 0.06) 0%,
+    rgba(105, 2, 2, 0.03) 46%,
     transparent 70%
   );
 }
@@ -1104,8 +1160,8 @@ a:hover > .brand-mark {
     inset: 2% 6% 40% 6%;
     background: radial-gradient(
       circle at 50% 30%,
-      rgba(105, 2, 2, 0.09) 0%,
-      rgba(105, 2, 2, 0.04) 50%,
+      rgba(105, 2, 2, 0.06) 0%,
+      rgba(105, 2, 2, 0.025) 50%,
       transparent 72%
     );
   }
@@ -1119,7 +1175,7 @@ a:hover > .brand-mark {
 .hero-grid {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 .hero-copy {
@@ -1181,7 +1237,7 @@ a:hover > .brand-mark {
   order: -1;
   display: flex;
   justify-content: center;
-  padding: 0;
+  padding-top: 0.25rem;
 }
 
 @media (min-width: 768px) {
@@ -1195,6 +1251,7 @@ a:hover > .brand-mark {
   .hero-figure {
     order: 0;
     justify-content: flex-end;
+    padding-top: 0;
   }
 }
 
@@ -1227,7 +1284,7 @@ a:hover > .brand-mark {
 }
 
 .about-hero .portrait {
-  --size: clamp(11rem, 46vw, 15rem);
+  --size: clamp(12rem, 48vw, 15.5rem);
 }
 
 @media (min-width: 768px) {
@@ -1241,18 +1298,18 @@ a:hover > .brand-mark {
   }
 
   .about-hero .portrait {
-    --size: clamp(13rem, 18vw, 15.5rem);
+    --size: clamp(14rem, 19vw, 16.5rem);
   }
 }
 
 /* ---------- circular portrait ---------- */
 
 /*
- * --size drives the disc. Everything else scales from it, so the frame is
- * always a true circle and never squeezes into an ellipse.
+ * --size drives the full frame box (including the minimal architectural halo),
+ * keeping the composition 1:1 and flush inside its hero column.
  */
 .portrait {
-  --size: clamp(13.5rem, 62vw, 21rem);
+  --size: clamp(14.25rem, 64vw, 21rem);
   --ring: 1px;
   position: relative;
   /* aspect-ratio keeps a true circle even when the grid column is narrower */
@@ -1264,43 +1321,45 @@ a:hover > .brand-mark {
 
 @media (min-width: 768px) {
   .portrait {
-    --size: clamp(16rem, 26vw, 23rem);
-    margin-inline: 0 auto;
+    --size: clamp(17.5rem, 28vw, 24rem);
+    margin-inline: 0;
   }
 }
 
 @media (min-width: 1024px) {
   .portrait {
-    --size: 23.5rem;
+    --size: 24.75rem;
   }
 }
 
-/* Sage field, offset up-right: gives the disc something to sit on. */
-.portrait-field {
+.portrait-halo {
   position: absolute;
-  inset: -7% -7% 5% 7%;
-  border-radius: 50%;
-  background: var(--sage);
-  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.portrait-orbit {
+  transform-box: view-box;
+  transform-origin: 120px 120px;
+  transition: transform 700ms var(--ease);
+}
+
+.portrait:hover .portrait-orbit {
+  transform: rotate(10deg);
 }
 
 .portrait-disc {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 1 / 1;
+  position: absolute;
+  inset: 6%;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--ivory-deep);
-  border: var(--ring) solid var(--line-forest);
-  /* the fine outer ring, drawn outside the crop */
-  box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px rgba(105, 2, 2, 0.16);
-}
-
-@media (min-width: 768px) {
-  .portrait-disc {
-    box-shadow: 0 0 0 10px var(--paper), 0 0 0 11px rgba(105, 2, 2, 0.16);
-  }
+  background: var(--fill);
+  border: var(--ring) solid var(--brand-line);
+  box-shadow:
+    0 1px 2px rgba(29, 29, 31, 0.04),
+    0 12px 28px -18px rgba(29, 29, 31, 0.22);
 }
 
 .portrait-disc img {
@@ -1364,28 +1423,6 @@ a:hover > .brand-mark {
   font-weight: 600;
   color: var(--forest);
   opacity: 0.75;
-}
-
-/* One brand-tint dot, offset bottom-left: the small expressive detail. */
-.portrait-dot {
-  position: absolute;
-  width: calc(var(--size) * 0.13);
-  height: calc(var(--size) * 0.13);
-  border-radius: 50%;
-  background: var(--citron);
-  bottom: 3%;
-  left: -4%;
-  border: 3px solid var(--paper);
-  box-shadow: 0 0 0 1px rgba(105, 2, 2, 0.14);
-  z-index: 2;
-}
-
-@media (min-width: 768px) {
-  /* desktop: dot sits at the disc's lower-left, clear of the text column */
-  .portrait-dot {
-    bottom: 6%;
-    left: -2%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

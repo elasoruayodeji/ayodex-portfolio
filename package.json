@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "NODE_ENV=production npm run build && NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 node .next/standalone/server.js",
     "build": "next build",
-    "start": "next start",
+    "postbuild": "if [ -d .next/standalone ]; then cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/; fi",
+    "start": "PORT=${PORT:-3000} HOSTNAME=0.0.0.0 node .next/standalone/server.js",
     "lint": "eslint",
     "build:static": "STATIC_EXPORT=1 next build",
     "serve:static": "node .freecode/static-server.mjs"

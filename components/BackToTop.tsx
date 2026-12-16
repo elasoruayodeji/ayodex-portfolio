@@ -39,7 +39,7 @@ export function BackToTop() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.92 }}
           transition={{ duration: 0.2, ease: [0.22, 0.61, 0.36, 1] }}
-          className="fixed right-4 bottom-4 z-30 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-hair-strong bg-white/95 text-ink shadow-[0_10px_24px_-12px_rgba(29,29,31,0.35)] backdrop-blur-sm transition-colors duration-200 hover:border-brand hover:bg-brand hover:text-white active:scale-95 md:right-7 md:bottom-7"
+          className="fixed right-4 bottom-[4.35rem] z-30 flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-hair-strong bg-white/95 text-ink shadow-[0_10px_24px_-12px_rgba(29,29,31,0.35)] backdrop-blur-sm transition-colors duration-200 hover:border-brand hover:bg-brand hover:text-white active:scale-95 md:right-7 md:bottom-[4.75rem]"
         >
           <svg
             aria-hidden="true"

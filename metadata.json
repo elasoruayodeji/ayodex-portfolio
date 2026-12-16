@@ -1,0 +1,8 @@
+{
+  "name": "AYODEX Labs",
+  "description": "Portfolio and studio platform for Elasoru Solomon Ayodeji (AYODEX Labs), featuring project case studies, interactive project scoping, and a Gemini-powered studio assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BackToTop } from "@/components/BackToTop";
+import { StudioAssistant } from "@/components/StudioAssistant";
 import { StructuredData } from "@/components/StructuredData";
 import { MotionProvider } from "@/components/MotionProvider";
 import { site } from "@/lib/site";
@@ -100,6 +101,7 @@ export default function RootLayout({
           <main id="main">{children}</main>
           <SiteFooter />
           <BackToTop />
+          <StudioAssistant />
         </MotionProvider>
       </body>
     </html>

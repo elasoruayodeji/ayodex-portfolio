@@ -576,8 +576,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
               transition={{ duration: 0.16 }}
               className="tree-detail-empty"
             >
-              Tap a portrait to read why that person is on the tree. They are here
-              for their work, not because they know me.
+              Tap a portrait to read why their work sits on the tree.
             </motion.p>
           )}
         </AnimatePresence>

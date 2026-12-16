@@ -43,8 +43,15 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/" },
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: site.logo, sizes: "1600x1600", type: "image/jpeg" },
+    ],
+    shortcut: [{ url: site.logo, type: "image/jpeg" }],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180" },
+      { url: site.logo, sizes: "1600x1600", type: "image/jpeg" },
+    ],
   },
   openGraph: {
     type: "website",

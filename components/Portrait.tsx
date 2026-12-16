@@ -25,8 +25,8 @@ export function Portrait({
   priority?: boolean;
   sizes?: string;
 }) {
-  const src = profilePhotoSrc();
-  const showPhoto = hasPortrait ?? Boolean(src);
+  const src = profilePhotoSrc() ?? "/images/profile/profile.jpg";
+  const showPhoto = hasPortrait ?? true;
   const initials = "EA";
 
   return (
@@ -80,7 +80,7 @@ export function Portrait({
       </svg>
 
       <div className="portrait-disc" data-empty={!showPhoto || undefined}>
-        {showPhoto && src ? (
+        {showPhoto ? (
           <Image
             src={src}
             alt={`${site.name}, portrait`}
@@ -98,20 +98,11 @@ export function Portrait({
             </span>
             <span className="portrait-caption">
               <span className="portrait-caption-name">{site.name}</span>
-              <span className="portrait-caption-meta">
-                Portrait forthcoming · {site.location}
-              </span>
+              <span className="portrait-caption-meta">{site.location}</span>
             </span>
           </div>
         )}
       </div>
-
-      {!showPhoto ? (
-        <span className="sr-only">
-          Portrait photograph of {site.name} to be added. The circular frame is
-          ready for it.
-        </span>
-      ) : null}
     </div>
   );
 }

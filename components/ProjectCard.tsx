@@ -34,7 +34,7 @@ export function ProjectCard({
 
         <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-hair pt-3">
           <span className="eyebrow">{project.tag}</span>
-          <span className="index-num">{project.year}</span>
+          <span className="index-num">{project.status}</span>
         </div>
 
         <h3 className="title mt-2.5">

@@ -67,9 +67,7 @@ export default async function CaseStudyPage({ params }: Params) {
 
         <div className="mt-8 grid gap-8 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
-            <p className="eyebrow">
-              {project.tag} · {project.year}
-            </p>
+            <p className="eyebrow">{project.category}</p>
             <h1 className="display mt-3">{project.name}</h1>
             <p className="lede mt-6">{project.summary}</p>
           </div>
@@ -113,24 +111,20 @@ export default async function CaseStudyPage({ params }: Params) {
       </div>
 
       <section className="shell mt-12 md:mt-16" aria-label="Project facts">
-        <dl className="grid gap-y-6 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:pr-6">
+        <dl className="grid gap-y-6 border-y border-line py-6 sm:grid-cols-3">
+          <div className="sm:pr-6">
             <dt className="eyebrow">Role</dt>
             <dd className="mt-2 text-[0.9rem] leading-relaxed text-ink-soft">
               {project.role}
             </dd>
           </div>
-          <div className="lg:border-l lg:border-line lg:px-6">
+          <div className="sm:border-l sm:border-line sm:px-6">
             <dt className="eyebrow">Stack</dt>
             <dd className="mt-2 text-[0.9rem] leading-relaxed text-ink-soft">
               {project.stack.join(" · ")}
             </dd>
           </div>
-          <div className="lg:border-l lg:border-line lg:px-6">
-            <dt className="eyebrow">Year</dt>
-            <dd className="mt-2 text-[0.9rem] text-ink-soft">{project.year}</dd>
-          </div>
-          <div className="lg:border-l lg:border-line lg:pl-6">
+          <div className="sm:border-l sm:border-line sm:pl-6">
             <dt className="eyebrow">Status</dt>
             <dd className="mt-2 text-[0.9rem] leading-relaxed text-ink-soft">
               {project.statusNote}
@@ -232,12 +226,6 @@ export default async function CaseStudyPage({ params }: Params) {
                   </li>
                 ))}
               </ul>
-
-              <p className="mt-8 text-[0.8rem] leading-relaxed text-ink-3">
-                Everything on this page comes from the public repository or the
-                live deployment. No usage, revenue or client figures are
-                implied.
-              </p>
             </div>
           </aside>
         </div>
@@ -281,7 +269,7 @@ export default async function CaseStudyPage({ params }: Params) {
                 <span className="link-underline">{next.name}</span>
               </Link>
               <p className="mt-2 max-w-[44ch] text-[0.9rem] text-muted">
-                {next.tag} · {next.year}
+                {next.category}
               </p>
             </div>
             <Link href="/hire" className="btn btn-outline shrink-0">

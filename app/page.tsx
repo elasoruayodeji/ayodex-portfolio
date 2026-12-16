@@ -17,19 +17,19 @@ const services = [
   {
     n: "02",
     title: "Storefronts",
-    body: "E-commerce experiences with real product presentation, working cart and wishlist state, and a checkout that fits your payment reality.",
+    body: "E-commerce experiences with clear product presentation, persistent cart and wishlist state, and checkout flows built around how your customers pay.",
     tags: ["Product grids", "Cart & wishlist", "WhatsApp orders"],
   },
   {
     n: "03",
     title: "Web applications",
-    body: "Interfaces for tools that need more than a page: data views, forms, dashboards, and the state management underneath them.",
+    body: "Interfaces for tools that need more than static pages: data views, multi-step forms, dashboards, and the state behind them.",
     tags: ["React & Next.js", "TypeScript", "Dashboards"],
   },
   {
     n: "04",
     title: "Redesigns & fixes",
-    body: "Existing sites that no longer match the business. Reworked typography, layout and mobile behaviour without starting from nothing.",
+    body: "Updates for existing sites that no longer fit the business—improved typography, layout, and mobile behaviour without rebuilding from zero.",
     tags: ["Visual refresh", "Responsive repair", "Performance"],
   },
 ];
@@ -37,15 +37,15 @@ const services = [
 const approach = [
   {
     title: "Design is part of the build",
-    body: "Type, spacing and hierarchy get decided at the same time as the component structure. A screen that is technically finished but visually generic is not finished.",
+    body: "Type, spacing, and hierarchy are shaped alongside the components. Clean code still needs clear presentation.",
   },
   {
-    title: "Honest over impressive",
-    body: "If a checkout is a demo, the page says so. If a project is paused, it is labelled paused. Status notes are part of the design, not a disclaimer bolted on.",
+    title: "Clear scope and real status",
+    body: "Every project shows what it actually does today—whether it is a live product, an interactive prototype, or a concept build.",
   },
   {
     title: "Light by default",
-    body: "Static pages, compressed images, no animation that fights the reader, and no dependency that earns less than its weight.",
+    body: "Fast-loading pages, compressed media, restrained motion, and minimal dependencies.",
   },
 ];
 
@@ -61,23 +61,16 @@ export default function HomePage() {
 
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow flex items-center gap-3">
-              <span aria-hidden="true" className="inline-block h-px w-8 bg-forest/50" />
-              Independent developer · {site.location}
-            </p>
-
             <h1 className="display hero-title">
-              I build websites and
-              <br className="hidden sm:block" /> digital work that has to{" "}
-              <em className="accent-phrase">hold up.</em>
+              Websites and products
+              <br className="hidden sm:block" /> built to{" "}
+              <em className="accent-phrase">perform.</em>
             </h1>
 
             <p className="lede">
-              I&apos;m {site.name.split(" ")[0]}, building as{" "}
-              <strong className="font-semibold text-ink">AYODEX Labs</strong>.
-              Storefronts, corporate sites, web applications and the odd
-              experiment. Careful typography, working interfaces, and nothing
-              claimed that isn&apos;t true.
+              <strong className="font-semibold text-ink">AYODEX Labs</strong>{" "}
+              partners with founders and businesses to design and engineer fast
+              storefronts, corporate websites, and custom web applications.
             </p>
 
             <div className="hero-actions">
@@ -126,7 +119,7 @@ export default function HomePage() {
             <div>
               <p className="eyebrow">Selected work</p>
               <h2 id="work-heading" className="display-sm mt-3 max-w-[24ch]">
-                Projects, presented at the stage they&apos;re actually in.
+                Recent builds across web, commerce, and product.
               </h2>
             </div>
             <Link href="/work" className="btn btn-quiet btn-sm shrink-0">
@@ -160,7 +153,7 @@ export default function HomePage() {
             <Reveal>
               <p className="eyebrow">About</p>
               <h2 id="about-heading" className="display-sm mt-3 max-w-[18ch]">
-                A small studio of one, with a long attention span.
+                One studio. Built end to end.
               </h2>
               <Link href="/about" className="btn btn-outline btn-sm mt-7">
                 More about me
@@ -172,32 +165,31 @@ export default function HomePage() {
             <Reveal delay={80}>
               <div className="prose-block text-[0.975rem]">
                 <p>
-                  I work across the whole visible surface of a product: the
-                  layout, the type, the components, the states, and the awkward
-                  edge cases where an interface stops behaving. Most of what I
-                  build runs in a browser. Some of it talks to an API, a
-                  spreadsheet, or a desktop voice pipeline.
+                  I work across the full front end of a product: layout,
+                  typography, components, state, and the edge cases where an
+                  interface usually breaks. Most of what I build runs in the
+                  browser; some connects to APIs, spreadsheets, or desktop voice
+                  tools.
                 </p>
                 <p>
-                  My background is technical rather than agency-trained. I
-                  learned by shipping things that had real constraints: a
-                  storefront that needed product video, a research tool that had
-                  to be honest about prediction error, a feedback system for a
-                  school with no server budget.
+                  I learned by shipping work with real constraints: a fashion
+                  storefront built around product video, a market research
+                  workspace that shows model uncertainty, and a school feedback
+                  portal designed to run without a server budget.
                 </p>
               </div>
 
               <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-hair pt-6 sm:grid-cols-4">
                 {[
-                  [String(projectStats.total), "Case studies"],
-                  [String(projectStats.liveUrls), "Live URLs"],
-                  ["2025", "First shipped"],
-                  ["NG", "Based in Nigeria"],
+                  [String(projectStats.liveUrls), "Live deployments"],
+                  ["Full-stack", "Design & build"],
+                  ["Next.js", "Core platform"],
+                  ["Global", "Remote delivery"],
                 ].map(([value, label]) => (
                   <div key={label}>
                     <dt className="sr-only">{label}</dt>
                     <dd>
-                      <span className="note block text-[1.9rem] leading-none text-brand">
+                      <span className="note block text-[1.75rem] leading-none text-brand sm:text-[1.9rem]">
                         {value}
                       </span>
                       <span className="mt-1.5 block text-[0.75rem] uppercase tracking-[0.1em] text-ink-3">
@@ -223,8 +215,8 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="lede md:col-span-6 md:col-start-7 md:pt-2">
-              Every engagement starts with what the thing has to do, not what it
-              should look like. Scope stays small enough to finish properly.
+              Every build starts with what the product needs to do. Scope stays
+              focused so the finished work holds up.
             </p>
           </div>
         </Reveal>
@@ -254,11 +246,11 @@ export default function HomePage() {
 
         <Reveal>
           <p className="mt-8 text-[0.875rem] text-muted">
-            Not sure where your project fits?{" "}
+            Not sure which category fits?{" "}
             <Link href="/hire" className="link-accent font-medium">
-              Describe it anyway
+              Describe your project anyway
             </Link>{" "}
-            The enquiry form has a category for that.
+            — the enquiry form handles custom work.
           </p>
         </Reveal>
       </section>
@@ -306,9 +298,9 @@ export default function HomePage() {
                 Have something worth building?
               </h2>
               <p className="lede mt-6">
-                Tell me what it needs to do and who it&apos;s for. If it&apos;s a
-                fit, I&apos;ll come back with a scope, a timeline and a price
-                before anything gets built.
+                Tell me what you need built and who it&apos;s for. I&apos;ll
+                reply with clear questions, scope options, and pricing before
+                any work starts.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/hire" className="btn">

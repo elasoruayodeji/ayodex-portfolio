@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function InspirationPage() {
   // Resolved on the server: the tree is a client component and cannot read the
   // filesystem itself.
-  const me = profilePhotoSrc();
+  const me = profilePhotoSrc() ?? "/images/profile/profile.jpg";
 
   return (
     <>
@@ -66,14 +66,9 @@ export default function InspirationPage() {
                   smaller one.
                 </p>
                 <p>
-                  People who stay in their lane and go deep. A developer who has
-                  shipped one hard thing properly is more interesting to me than
-                  a résumé of twelve shallow ones.
-                </p>
-                <p>
-                  None of the three people above knows me. They are here because
-                  their work set a standard I am still working towards, not
-                  because of any relationship or endorsement.
+                  People who stay focused and go deep. A developer who has
+                  shipped one hard problem properly sets a stronger standard
+                  than twelve rushed demos.
                 </p>
               </div>
             </div>

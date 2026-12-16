@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { nav, site } from "@/lib/site";
+import { footerNav, site } from "@/lib/site";
 
 const elsewhere = [
   { href: site.github, label: "GitHub", external: true },
@@ -23,25 +24,30 @@ export function SiteFooter() {
           <div className="md:col-span-5">
             <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 no-underline">
               <span aria-hidden="true" className="brand-mark">
-                AY
+                <Image
+                  src={site.logo}
+                  alt=""
+                  width={96}
+                  height={96}
+                />
               </span>
               <span className="brand-word">
                 AYODEX Labs<span className="brand-dot">.</span>
               </span>
             </Link>
             <p className="accent mt-6 max-w-[24ch] text-[1.7rem] leading-[1.15] text-brand md:text-[2rem]">
-              I build. I design. I experiment.
+              {site.tagline}
             </p>
             <p className="mt-4 max-w-[34ch] text-[0.9rem] leading-relaxed text-muted">
-              Independent software and design work from {site.location}, open to
-              projects that need care rather than volume.
+              Web design and full-stack product engineering from {site.location},
+              built for brands that value clarity, speed, and craft.
             </p>
           </div>
 
           <div className="md:col-span-3 md:col-start-7">
             <h2 className="eyebrow">Navigate</h2>
             <ul className="mt-4 space-y-2.5">
-              {nav.map((item) => (
+              {footerNav.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -92,9 +98,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-[0.8rem] text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} {site.name}
-          </p>
+          <p>{site.name}</p>
           <p>{site.footer}</p>
         </div>
       </div>

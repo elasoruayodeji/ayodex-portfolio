@@ -11,11 +11,13 @@ export function CopyButton({
   value,
   label = "Copy",
   copiedLabel = "Copied",
+  size = "sm",
   className = "",
 }: {
   value: string;
   label?: string;
   copiedLabel?: string;
+  size?: "sm" | "xs";
   className?: string;
 }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -47,7 +49,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={copy}
-      className={`btn btn-sm ${className}`}
+      className={`btn ${size === "xs" ? "btn-xs" : "btn-sm"} shrink-0 whitespace-nowrap ${className}`}
       aria-live="polite"
     >
       {state === "copied" ? (

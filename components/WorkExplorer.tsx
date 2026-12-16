@@ -38,22 +38,29 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
     });
   }, [projects, activeTag, liveOnly]);
 
-  const showLeadPair = activeTag === "All" && !liveOnly && filtered.length >= 2;
-  const lead = showLeadPair ? filtered.slice(0, 2) : [];
-  const listProjects = showLeadPair ? filtered.slice(2) : filtered;
+  const flagship = useMemo(
+    () => filtered.filter((p) => !p.archive),
+    [filtered],
+  );
+  const archive = useMemo(
+    () => filtered.filter((p) => Boolean(p.archive)),
+    [filtered],
+  );
+
+  const showLeadPair =
+    activeTag === "All" && !liveOnly && flagship.length >= 2;
+  const lead = showLeadPair ? flagship.slice(0, 2) : [];
+  const remainingFlagship = showLeadPair ? flagship.slice(2) : flagship;
 
   return (
     <>
       <section className="page-head shell">
         <p className="eyebrow">Work</p>
         <div className="mt-4 grid items-end gap-6 md:grid-cols-12">
-          <h1 className="display md:col-span-8">
-            {projects.length} projects, described accurately.
-          </h1>
+          <h1 className="display md:col-span-8">Selected work.</h1>
           <p className="lede md:col-span-4 md:pb-2">
-            Every entry lists its real status (live, concept, paused or
-            undeployed) and only the technology that is actually in the
-            repository.
+            Websites, storefronts, and full-stack products—each paired with its
+            live status and underlying stack.
           </p>
         </div>
 
@@ -106,6 +113,24 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
         </p>
       </section>
 
+      {filtered.length === 0 ? (
+        <section className="shell pb-16">
+          <div className="border-t border-hair py-12 text-center">
+            <p className="title">No projects match that filter.</p>
+            <p className="mt-2 text-[0.9rem] text-ink-3">
+              Try clearing the live-URL filter or viewing all disciplines.
+            </p>
+            <button
+              type="button"
+              onClick={() => updateQuery("All", false)}
+              className="btn btn-outline btn-sm mt-5"
+            >
+              Reset filters
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       {showLeadPair ? (
         <section className="shell pb-16" aria-label="Featured projects">
           <div className="grid gap-x-8 gap-y-12 md:grid-cols-12">
@@ -126,29 +151,18 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
         </section>
       ) : null}
 
-      <section
-        className="band-ivory py-14 md:py-20"
-        aria-label={showLeadPair ? "More projects" : "Filtered projects"}
-      >
-        <div className="shell">
-          {listProjects.length === 0 ? (
-            <div className="border-t border-hair py-12 text-center">
-              <p className="title">No projects match that filter.</p>
-              <p className="mt-2 text-[0.9rem] text-ink-3">
-                Try clearing the live-URL filter or viewing all disciplines.
-              </p>
-              <button
-                type="button"
-                onClick={() => updateQuery("All", false)}
-                className="btn btn-outline btn-sm mt-5"
-              >
-                Reset filters
-              </button>
-            </div>
-          ) : (
+      {remainingFlagship.length > 0 ? (
+        <section
+          className="band-ivory py-14 md:py-20"
+          aria-label={showLeadPair ? "More flagship builds" : "Filtered projects"}
+        >
+          <div className="shell">
+            {showLeadPair ? (
+              <p className="eyebrow mb-6">More flagship builds</p>
+            ) : null}
             <ul className="border-t border-hair">
               <AnimatePresence mode="popLayout" initial={false}>
-                {listProjects.map((project) => (
+                {remainingFlagship.map((project, idx) => (
                   <motion.li
                     key={project.slug}
                     layout
@@ -180,7 +194,9 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
 
                       <div className="md:col-span-3">
                         <span className="index-num">
-                          {String(projects.indexOf(project) + 1).padStart(2, "0")}
+                          {String(
+                            (showLeadPair ? lead.length : 0) + idx + 1,
+                          ).padStart(2, "0")}
                         </span>
                         <h2 className="title mt-1">
                           <Link
@@ -191,7 +207,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
                           </Link>
                         </h2>
                         <p className="mt-1.5 text-[0.75rem] uppercase tracking-[0.1em] text-ink-3">
-                          {project.tag} · {project.year}
+                          {project.tag}
                         </p>
                       </div>
 
@@ -235,9 +251,67 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
                 ))}
               </AnimatePresence>
             </ul>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      ) : null}
+
+      {archive.length > 0 ? (
+        <section
+          className="shell pt-14 pb-6 md:pt-18"
+          aria-labelledby="archive-heading"
+        >
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <p className="eyebrow">Archive &amp; experiments</p>
+              <h2 id="archive-heading" className="heading mt-2">
+                Earlier builds &amp; visual prototypes.
+              </h2>
+            </div>
+            <p className="max-w-[40ch] text-[0.85rem] text-ink-3">
+              Internal tools, desktop experiments, and motion tests kept for
+              technical reference.
+            </p>
+          </div>
+
+          <ul className="border-t border-hair">
+            {archive.map((project) => (
+              <li
+                key={project.slug}
+                className="flex flex-col justify-between gap-4 border-b border-hair py-5 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3 className="title text-[1.05rem]">
+                      <Link
+                        href={`/work/${project.slug}`}
+                        className="link-underline no-underline"
+                      >
+                        {project.name}
+                      </Link>
+                    </h3>
+                    <span className="text-[0.72rem] uppercase tracking-[0.1em] text-ink-3">
+                      {project.tag}
+                    </span>
+                  </div>
+                  <p className="mt-1 max-w-[60ch] text-[0.875rem] leading-relaxed text-ink-3">
+                    {project.summary}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-4">
+                  <StatusPill status={project.status} />
+                  <Link
+                    href={`/work/${project.slug}`}
+                    className="link-accent text-[0.84rem] font-medium"
+                  >
+                    Details →
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

@@ -56,7 +56,7 @@ export default function ContactPage() {
         <p className="eyebrow">Contact</p>
         <div className="mt-4 grid gap-8 md:grid-cols-12">
           <h1 className="display md:col-span-7">
-            Say the thing you came to say.
+            Get in touch.
           </h1>
           <div className="md:col-span-4 md:col-start-9 md:pb-2">
             <p className="lede">
@@ -79,8 +79,8 @@ export default function ContactPage() {
           <div className="md:col-span-7">
             <h2 className="heading">Send a message</h2>
             <p className="mt-2 max-w-[52ch] text-[0.9rem] leading-relaxed text-muted">
-              The form builds your message and opens WhatsApp with it written
-              out. You press send, and nothing leaves this page on its own.
+              Your message submits straight to AYODEX Labs, with an instant
+              WhatsApp, Email, and clipboard copy available right below.
             </p>
             <div className="mt-8">
               <ContactForm />
@@ -114,8 +114,8 @@ export default function ContactPage() {
             <div className="mt-10 border-t border-line pt-5">
               <h2 className="eyebrow">Response time</h2>
               <p className="mt-2 text-[0.85rem] leading-relaxed text-muted">
-                Usually within a day or two. If a week has passed with no reply,
-                assume the message was lost rather than ignored, and send it again.
+                Usually within 24–48 hours. Email works best for longer briefs
+                or attachments.
               </p>
             </div>
           </aside>

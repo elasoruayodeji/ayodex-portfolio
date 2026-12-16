@@ -6,14 +6,14 @@ import { SupportTiers } from "@/components/SupportTiers";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Support",
+  title: "Sponsor Open Work",
   description:
-    "Support independent development at AYODEX Labs by voluntary bank transfer. Moniepoint · ELASORU SOLOMON AYODEJI · 8075690088.",
+    "Back open-source tools, research prototypes, and technical resources at AYODEX Labs.",
   alternates: { canonical: "/support" },
   openGraph: {
-    title: "Support | AYODEX Labs",
+    title: "Sponsor Open Work | AYODEX Labs",
     description:
-      "Voluntary support for independent development work. Bank transfer details, clearly stated.",
+      "Voluntary sponsorship for open-source tooling and independent software research at AYODEX Labs.",
     url: "/support",
     images: ["/og.png"],
   },
@@ -25,16 +25,17 @@ export default function SupportPage() {
   return (
     <>
       <section className="shell pt-12 pb-10 md:pt-16">
-        <p className="eyebrow">Support</p>
+        <p className="eyebrow">Patronage &amp; sponsorship</p>
         <div className="mt-4 grid gap-8 md:grid-cols-12">
           <h1 className="display md:col-span-7">
-            If the work has been useful, you can
-            put something back.
+            Back open tools &amp; independent research.
           </h1>
           <div className="md:col-span-4 md:col-start-9 md:pb-2">
             <p className="lede">
-              Everything I build is independent. No agency, no funding, no
-              ads. Support is voluntary and always will be.
+              Alongside client engagements, AYODEX Labs releases public
+              repositories, forecasting prototypes, and educational tools.
+              Organizations and individuals who value that work can sponsor it
+              here.
             </p>
           </div>
         </div>
@@ -43,10 +44,11 @@ export default function SupportPage() {
       <section className="band-ivory">
         <div className="shell grid gap-12 py-14 md:grid-cols-12 md:gap-8 md:py-16">
           <div className="md:col-span-6">
-            <h2 className="heading">Bank transfer</h2>
+            <h2 className="heading">Direct sponsorship transfer</h2>
             <p className="mt-2 max-w-[50ch] text-[0.9rem] leading-relaxed text-ink-3">
-              Nigeria only. Transfers are made from your own banking app. This
-              page cannot see, confirm or verify them.
+              Available for Nigerian sponsors via direct bank transfer. For
+              international patronage or recurring partnerships, reach out by
+              email.
             </p>
 
             <dl className="mt-8 border-t border-hair">
@@ -60,13 +62,17 @@ export default function SupportPage() {
                   {site.bank.accountName}
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-6 border-b border-hair py-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-hair py-4">
                 <dt className="eyebrow">Account number</dt>
-                <dd className="flex items-center gap-3">
-                  <span className="note text-[1.2rem] tabular-nums tracking-[0.04em] text-brand-ink">
+                <dd className="flex flex-wrap items-center gap-2.5">
+                  <span className="note shrink-0 whitespace-nowrap text-[1.15rem] tabular-nums tracking-[0.04em] text-brand-ink">
                     {site.bank.accountNumber}
                   </span>
-                  <CopyButton value={site.bank.accountNumber} label="Copy number" />
+                  <CopyButton
+                    value={site.bank.accountNumber}
+                    label="Copy number"
+                    size="xs"
+                  />
                 </dd>
               </div>
             </dl>
@@ -81,9 +87,8 @@ export default function SupportPage() {
             </div>
 
             <p className="mt-8 border-l-2 border-hair-strong pl-4 text-[0.8rem] leading-relaxed text-ink-3">
-              No payment gateway, no cards, no automatic receipt. There is no
-              integration that verifies transfers, and I will never claim a
-              contribution arrived because a button was clicked.
+              Sponsorship goes directly toward API hosting, tooling upkeep, and
+              open-source research releases—with zero platform fees.
             </p>
           </div>
 
@@ -98,7 +103,7 @@ export default function SupportPage() {
           <div className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-5">
               <h2 className="display-sm max-w-[22ch]">
-                Other ways to help that cost nothing.
+                Other ways to back the studio.
               </h2>
             </div>
             <div className="md:col-span-6 md:col-start-7">
@@ -106,21 +111,21 @@ export default function SupportPage() {
                 <li className="flex gap-3">
                   <span aria-hidden="true" className="mt-2 h-1 w-3 shrink-0 bg-hair-strong" />
                   <span>
-                    Use something I built and tell me what broke. Bug reports
-                    are worth more than most tips.
+                    Introduce a founder or organization looking for a reliable
+                    web design and engineering partner.
                   </span>
                 </li>
                 <li className="flex gap-3">
                   <span aria-hidden="true" className="mt-2 h-1 w-3 shrink-0 bg-hair-strong" />
                   <span>
-                    Send the site to someone who needs a website. One referral
-                    beats a hundred small transfers.
+                    Commission AYODEX Labs directly for an upcoming product,
+                    storefront, or website build.
                   </span>
                 </li>
                 <li className="flex gap-3">
                   <span aria-hidden="true" className="mt-2 h-1 w-3 shrink-0 bg-hair-strong" />
                   <span>
-                    Star a repository on{" "}
+                    Explore and star open-source builds on{" "}
                     <a
                       href={site.github}
                       target="_blank"
@@ -128,18 +133,18 @@ export default function SupportPage() {
                       className="link-underline text-ink"
                     >
                       GitHub
-                    </a>
-                    . It costs nothing and helps the work get seen.
+                    </a>{" "}
+                    or share feedback on live prototypes.
                   </span>
                 </li>
               </ul>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/work" className="btn btn-outline btn-sm">
-                  Browse the work
+                <Link href="/hire" className="btn btn-sm">
+                  Start a project
                 </Link>
-                <Link href="/contact" className="btn btn-outline btn-sm">
-                  Say hello
+                <Link href="/work" className="btn btn-outline btn-sm">
+                  View selected work
                 </Link>
               </div>
             </div>

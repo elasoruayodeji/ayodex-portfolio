@@ -70,24 +70,24 @@ const capabilities = [
 
 const timeline = [
   {
-    year: "2025",
-    title: "First real builds",
-    body: "The FTC feedback system, a school project rebuilt as an actual web application with its own submission pipeline. Then DEX, a desktop voice assistant experiment.",
+    stage: "Stage 01",
+    title: "Systems & foundations",
+    body: "Started with zero-infrastructure tooling and desktop software—from an automated student feedback system to a voice-controlled desktop assistant.",
   },
   {
-    year: "2025–2026",
-    title: "Storefronts and clients' problems",
-    body: "ICEEIT: cart, wishlist, product video, nine routes, and a checkout honest about its limits. Promotional work for a gadget business in Computer Village.",
+    stage: "Stage 02",
+    title: "Storefronts & commercial builds",
+    body: "ICEEIT: cart, wishlist, product video, nine routes, and an interactive checkout flow, alongside promotional creative direction.",
   },
   {
-    year: "2026",
-    title: "Research tools and concept work",
-    body: "PREDICTA, a forecasting workspace that treats prediction error as part of the design. VANTAGE, a nine-page corporate concept. Tolu's Space, a hospitality site built around photography.",
+    stage: "Stage 03",
+    title: "Full-stack products & hospitality",
+    body: "PREDICTA, a stock forecasting workspace with Express API proxying and backtesting; VANTAGE, a corporate concept; and Tolu's Space, a photography-led hospitality site.",
   },
   {
-    year: "Now",
-    title: "AYODEX Labs, version two",
-    body: "This site, a rebuild from scratch around a clearer, more editorial identity, with every project described at the stage it is actually in.",
+    stage: "Current",
+    title: "AYODEX Labs Studio",
+    body: "Designing and engineering high-speed storefronts, brand websites, and custom web applications for founders and growing businesses.",
   },
 ];
 
@@ -113,7 +113,7 @@ export default function AboutPage() {
         <p className="eyebrow">About</p>
         <div className="about-hero-grid">
           <h1 className="display">
-            I build the whole visible thing.
+            Design, front end, and everything in between.
           </h1>
           <div className="about-hero-figure">
             <Portrait />
@@ -123,10 +123,9 @@ export default function AboutPage() {
         <div className="mt-10 grid gap-8 md:grid-cols-12">
           <div className="md:col-span-7">
             <p className="lede">
-              {site.name}, a developer and creative technologist working from{" "}
-              {site.location}. What I do sits between design and engineering:
-              layout, type, components, state, and the small decisions that
-              decide whether an interface feels considered or assembled.
+              {site.name}, a developer and creative technologist based in{" "}
+              {site.location}. My work sits between design and engineering—layout,
+              typography, components, and the state logic underneath.
             </p>
           </div>
           <div className="md:col-span-4 md:col-start-9">
@@ -153,31 +152,27 @@ export default function AboutPage() {
           <div className="md:col-span-4">
             <h2 className="eyebrow">The short version</h2>
             <p className="display-sm mt-3 max-w-[16ch]">
-              Technical, not agency-trained. Self-directed, not self-declared.
+              Built through real constraints.
             </p>
           </div>
           <div className="md:col-span-7 md:col-start-6">
             <div className="prose-block text-[0.975rem]">
               <p>
-                I learned to build by shipping things that had real constraints
-                rather than tutorials that had none. A storefront that needed
-                product video to sell clothes. A research platform that had to
-                show its own uncertainty. A feedback system for a school with no
-                server budget and staff who needed a spreadsheet they already
-                understood.
+                I learned software by shipping projects with real limits rather
+                than following endless tutorials: an online storefront built
+                around product video, a stock research tool that shows forecast
+                error margins, and a school feedback portal designed to work
+                with zero server cost.
               </p>
               <p>
-                Each of those forced a decision I would not have made from a
-                course: cut a feature, choose a smaller tool, admit a limitation
-                in the interface. That is the part of development I find
-                interesting: not the library choice, but the trade.
+                Each project forced practical trade-offs—trimming unnecessary
+                features, picking lighter tools, and keeping the interface
+                straightforward for the people using it.
               </p>
               <p>
-                I work alone, which means I do the design, the front end, the
-                data plumbing and the copy. It also means I only take on what I
-                can finish. When something is unfinished, the work says so
-                plainly. There is a project on this site labelled{" "}
-                <em>Paused</em>, and it is labelled that for a reason.
+                Working independently means I handle design, front-end code,
+                integrations, and copy together. It also means I only take on
+                work I can finish cleanly and support properly.
               </p>
             </div>
           </div>
@@ -190,27 +185,27 @@ export default function AboutPage() {
             <div className="md:col-span-4">
               <h2 className="eyebrow">Approach</h2>
               <p className="display-sm mt-3 max-w-[16ch]">
-                Four things I try to hold to.
+                How I approach a build.
               </p>
             </div>
             <div className="md:col-span-7 md:col-start-6">
               <ol className="border-t border-hair">
                 {[
                   {
-                    title: "Start with what it has to do",
-                    body: "The brief is a job, not a mood board. Once the job is clear, the layout usually argues for itself.",
+                    title: "Start with the core job",
+                    body: "Once the main goal is clear, the layout and structure fall into place naturally.",
                   },
                   {
                     title: "Design in the browser",
-                    body: "Type sizes, spacing and breakpoints are decided against real content, not in a static mock that a phone will contradict.",
+                    body: "Type scale, spacing, and breakpoints are tested with real content on phones and laptops, not left to static mocks.",
                   },
                   {
-                    title: "Prefer the smaller solution",
-                    body: "A static page beats a serverless function that exists for decoration. Fewer dependencies, fewer ways to break.",
+                    title: "Choose the simpler tool",
+                    body: "Static pages and focused scripts beat heavy infrastructure that adds maintenance without value.",
                   },
                   {
-                    title: "Write it down honestly",
-                    body: "Status notes, limitations and unfinished features belong on the site, not hidden in a README nobody reads.",
+                    title: "Document limits clearly",
+                    body: "Demo checkouts, unconfigured keys, and paused builds are stated plainly on each case study.",
                   },
                 ].map((item, i) => (
                   <li
@@ -239,7 +234,7 @@ export default function AboutPage() {
           <Reveal>
             <h2 className="eyebrow">Capabilities</h2>
             <p className="display-sm mt-3 max-w-[24ch]">
-              What I actually use, verified by the projects on this site.
+              Tools and technologies used across the projects on this site.
             </p>
           </Reveal>
           <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -259,9 +254,9 @@ export default function AboutPage() {
             ))}
           </div>
           <p className="mt-10 max-w-[62ch] text-[0.85rem] leading-relaxed text-ink-3">
-            Outside the web stack listed above, Python appears in the desktop
-            voice pipeline for DEX. Every front-end tool here is used directly in
-            the deployed projects on this site.
+            Outside the web stack listed above, Python powers the desktop voice
+            pipeline for DEX. Every tool listed here is actively used across the
+            projects in this portfolio.
           </p>
         </div>
       </section>
@@ -270,15 +265,15 @@ export default function AboutPage() {
         <Reveal>
           <div className="grid gap-12 md:grid-cols-12 md:gap-8">
             <div className="md:col-span-7">
-              <h2 className="eyebrow">So far</h2>
+              <h2 className="eyebrow">Progression</h2>
               <ol className="mt-6 border-t border-hair">
                 {timeline.map((item) => (
                   <li
-                    key={item.year}
+                    key={item.stage}
                     className="grid gap-2 border-b border-hair py-6 md:grid-cols-12 md:gap-6"
                   >
                     <span className="text-[0.8rem] tabular-nums text-ink-3 md:col-span-3">
-                      {item.year}
+                      {item.stage}
                     </span>
                     <div className="md:col-span-9">
                       <h3 className="title text-[1.15rem]">{item.title}</h3>
@@ -314,11 +309,11 @@ export default function AboutPage() {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <h2 className="display-sm max-w-[24ch]">
-                  The work is the argument. Here it is.
+                  Selected work.
                 </h2>
                 <p className="mt-3 max-w-[46ch] text-[0.925rem] text-ink-3">
-                  {projectStats.total} projects, each with its real status and its
-                  real stack.
+                  {projectStats.total} projects across web apps, storefronts, and
+                  concepts.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">

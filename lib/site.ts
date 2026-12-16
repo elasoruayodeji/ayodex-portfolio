@@ -1,10 +1,11 @@
 export const site = {
   brand: "AYODEX Labs",
   brandFull: "AYODEX Labs.",
+  logo: "/assets/aistudio/IMG-20261208-WA9941_bcf7f94e.jpg",
   name: "Elasoru Solomon Ayodeji",
   shortName: "Ayodeji",
-  tagline: "I build. I design. I experiment.",
-  role: "Independent developer & creative technologist",
+  tagline: "Design. Engineering. Delivery.",
+  role: "Web design & full-stack product studio",
   location: "Nigeria",
   email: "elasoruayodeji@gmail.com",
   github: "https://github.com/elasoruayodeji",
@@ -23,15 +24,24 @@ export const site = {
     accountNumber: "8075690088",
   },
   url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://ayodex-portfolio.vercel.app",
-  footer: "Powered by AYODEX Labs.",
+  formspreeEndpoint:
+    process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT?.trim() ||
+    "https://formspree.io/f/mvkrqagv",
+  footer: "AYODEX Labs.",
 } as const;
 
 export const nav = [
   { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
-  { href: "/inspiration", label: "Inspiration" },
-  { href: "/support", label: "Support" },
   { href: "/contact", label: "Contact" },
+] as const;
+
+export const footerNav = [
+  { href: "/work", label: "Work" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/inspiration", label: "Inspiration" },
+  { href: "/support", label: "Sponsor open work" },
 ] as const;
 
 /** Builds a WhatsApp click-to-chat URL with a prefilled, URL-encoded message. */

@@ -8,7 +8,12 @@ import { isEmail, type FieldErrors } from "./validation";
 import { FieldError } from "./FieldError";
 
 type Values = { name: string; email: string; subject: string; message: string };
-type Handoff = { whatsappUrl: string; mailtoUrl: string; text: string };
+type Handoff = {
+  whatsappUrl: string;
+  mailtoUrl: string;
+  text: string;
+  submittedViaFormspree: boolean;
+};
 
 const empty: Values = { name: "", email: "", subject: "", message: "" };
 const DRAFT_KEY = "ayodex-contact-draft-v1";
@@ -18,11 +23,14 @@ export function ContactForm() {
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [handoff, setHandoff] = useState<Handoff | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const subjectRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const handoffRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -66,6 +74,7 @@ export function ContactForm() {
     setValues(empty);
     setErrors({});
     setHandoff(null);
+    setSubmitError(null);
     try {
       window.sessionStorage.removeItem(DRAFT_KEY);
     } catch {
@@ -85,8 +94,9 @@ export function ContactForm() {
     return next;
   }
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSubmitError(null);
     const next = validate(values);
     setErrors(next);
     if (Object.keys(next).length) {
@@ -113,13 +123,64 @@ export function ContactForm() {
     const mailtoUrl = `mailto:${site.email}?subject=${encodeURIComponent(
       values.subject.trim(),
     )}&body=${encodeURIComponent(text)}`;
+    const pageUrl =
+      typeof window !== "undefined"
+        ? window.location.href
+        : `${site.url}/contact`;
 
-    setHandoff({ whatsappUrl, mailtoUrl, text });
+    let submittedViaFormspree = false;
+    setSubmitting(true);
+
     try {
-      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    } catch {
-      /* handoff card provides direct links & copy fallback */
+      const res = await fetch(site.formspreeEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `[AYODEX Labs] Contact message: ${values.subject.trim()} — ${values.name.trim()}`,
+          _replyto: values.email.trim(),
+          formType: "General Contact (/contact)",
+          name: values.name.trim(),
+          email: values.email.trim(),
+          subject: values.subject.trim(),
+          message: values.message.trim(),
+          submittedFromPage: pageUrl,
+        }),
+      });
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as
+          | { error?: string; errors?: { message?: string }[] }
+          | null;
+        const msg =
+          body?.errors?.map((e) => e.message).filter(Boolean).join(", ") ||
+          body?.error ||
+          "Could not deliver automatically right now.";
+        throw new Error(msg);
+      }
+
+      submittedViaFormspree = true;
+      setValues(empty);
+      try {
+        window.sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* ignore */
+      }
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "";
+      setSubmitError(
+        `${reason ? `${reason} ` : ""}Your message is formatted below so you can still send it directly via WhatsApp, Email, or Copy.`,
+      );
+    } finally {
+      setSubmitting(false);
     }
+
+    setHandoff({ whatsappUrl, mailtoUrl, text, submittedViaFormspree });
+    window.requestAnimationFrame(() => {
+      handoffRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
   }
 
   const invalid = (key: keyof Values) =>
@@ -212,7 +273,18 @@ export function ContactForm() {
         </div>
       </div>
 
-      <div className="border-t border-hair pt-6" aria-live="polite" aria-atomic="true">
+      <div
+        ref={handoffRef}
+        className="border-t border-hair pt-6"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {submitError ? (
+          <p className="mb-4 rounded-[var(--r-field)] border border-brand-line bg-brand-soft px-4 py-3 text-[0.85rem] text-brand-ink">
+            {submitError}
+          </p>
+        ) : null}
+
         <AnimatePresence>
           {handoff ? (
             <motion.div
@@ -220,15 +292,23 @@ export function ContactForm() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
-              className="mb-5 rounded-[var(--r-card)] border border-hair-strong bg-white p-5"
+              className="mb-5 rounded-[var(--r-card)] border border-brand-line bg-white p-5 shadow-sm"
             >
-              <p className="text-[0.95rem] font-semibold">
-                Message prepared — ready for you to send.
+              <p className="text-[0.95rem] font-semibold text-ink">
+                {handoff.submittedViaFormspree
+                  ? "Message sent — thank you."
+                  : "Message prepared — choose how to send below."}
               </p>
               <p className="mt-1 text-[0.85rem] leading-relaxed text-ink-3">
-                Nothing is sent automatically from this page. Review and press
-                send in WhatsApp, open your email client, or copy the message.
+                {handoff.submittedViaFormspree
+                  ? "Your message has been delivered to Ayodeji. You can also reach out on WhatsApp or save a copy below."
+                  : "Review your message below, then tap WhatsApp, Email, or Copy to send it straight to AYODEX Labs."}
               </p>
+
+              <pre className="mt-4 max-h-40 overflow-auto whitespace-pre-wrap rounded-[var(--r-field)] border border-hair bg-[var(--soft)] p-3.5 font-sans text-[0.8rem] leading-relaxed text-ink-2">
+                {handoff.text}
+              </pre>
+
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <a
                   href={handoff.whatsappUrl}
@@ -236,7 +316,7 @@ export function ContactForm() {
                   rel="noopener noreferrer"
                   className="btn btn-sm"
                 >
-                  Open WhatsApp ↗
+                  Send via WhatsApp ↗
                 </a>
                 <a href={handoff.mailtoUrl} className="btn btn-outline btn-sm">
                   Open Email app
@@ -253,8 +333,8 @@ export function ContactForm() {
         </AnimatePresence>
 
         <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" className="btn">
-            Prepare message
+          <button type="submit" disabled={submitting} className="btn">
+            {submitting ? "Sending message…" : "Send message"}
             <span aria-hidden="true">→</span>
           </button>
           {hasDraft ? (
@@ -267,8 +347,8 @@ export function ContactForm() {
             </button>
           ) : null}
           <p className="max-w-[42ch] text-[0.8rem] leading-relaxed text-ink-3">
-            This form saves your draft locally in this tab and prepares a
-            WhatsApp or email message for you to send.
+            Sends straight to AYODEX Labs, with an instant WhatsApp and Email
+            copy ready below.
           </p>
         </div>
       </div>

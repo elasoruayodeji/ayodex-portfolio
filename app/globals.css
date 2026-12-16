@@ -452,6 +452,12 @@ hr {
   min-height: 2.25rem;
 }
 
+.btn-xs {
+  padding: 0.28rem 0.72rem;
+  font-size: 0.74rem;
+  min-height: 1.8rem;
+}
+
 /* ---------- panels / surfaces ---------- */
 
 .surface {
@@ -1033,26 +1039,32 @@ a:hover > .frame,
 /* ---------- brand mark ---------- */
 
 .brand-mark {
-  display: flex;
+  display: inline-flex;
   width: 2rem;
   height: 2rem;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
   border-radius: var(--r-sm);
-  background: var(--forest);
-  color: var(--white);
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  transition: background 220ms var(--ease), transform 220ms var(--ease);
+  background: var(--brand);
+  border: 1px solid var(--brand-line);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform-origin: 48.1% 53.5%;
+  transform: scale(1.36);
 }
 
 a:hover > .brand-mark {
-  background: var(--forest-deep);
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px -6px rgba(105, 2, 2, 0.45);
 }
 
 /* The wordmark has to outrank the nav links, not read as one of them. */
@@ -1089,8 +1101,14 @@ a:hover > .brand-mark {
 
 .hero-shell {
   position: relative;
-  padding-top: clamp(2rem, 5vw, 3.5rem);
-  padding-bottom: clamp(2.75rem, 6vw, 4.5rem);
+  padding-top: 1rem;
+  padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+@media (min-width: 768px) {
+  .hero-shell {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
 }
 
 /*
@@ -1175,7 +1193,7 @@ a:hover > .brand-mark {
 .hero-grid {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.1rem;
 }
 
 .hero-copy {
@@ -1186,24 +1204,28 @@ a:hover > .brand-mark {
 }
 
 .hero-copy > .lede {
-  margin-top: 1.25rem;
+  margin-top: 0.75rem;
 }
 
 .hero-copy > .hero-actions {
-  margin-top: 1.75rem;
+  margin-top: 1.15rem;
 }
 
 .hero-title {
   /* keeps the last line from orphaning on narrow phones */
   text-wrap: pretty;
-  margin-top: 0.85rem;
+  margin-top: 0;
   /* long words wrap instead of pushing the layout wider */
   overflow-wrap: break-word;
 }
 
 @media (min-width: 768px) {
-  .hero-title {
-    margin-top: 1.5rem;
+  .hero-copy > .lede {
+    margin-top: 1.25rem;
+  }
+
+  .hero-copy > .hero-actions {
+    margin-top: 1.75rem;
   }
 }
 
@@ -1309,7 +1331,7 @@ a:hover > .brand-mark {
  * keeping the composition 1:1 and flush inside its hero column.
  */
 .portrait {
-  --size: clamp(14.25rem, 64vw, 21rem);
+  --size: clamp(10.5rem, 44vw, 13.5rem);
   --ring: 1px;
   position: relative;
   /* aspect-ratio keeps a true circle even when the grid column is narrower */

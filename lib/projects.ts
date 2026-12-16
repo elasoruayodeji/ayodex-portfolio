@@ -36,6 +36,7 @@ export type Project = {
   liveUrl?: string;
   repoUrl?: string;
   featured: boolean;
+  archive?: boolean;
   cover: ProjectShot;
   gallery: ProjectShot[];
   video?: ProjectVideo;
@@ -53,9 +54,9 @@ export const projects: Project[] = [
     tag: "Fintech",
     year: "2026",
     summary:
-      "A stock research workspace for the Nigerian Exchange, with exploration, screening, forecasting and backtesting, and the data source always visible.",
+      "A stock research workspace for the Nigerian Exchange, featuring exploration, screening, forecasting, and backtesting with clear data provenance.",
     purpose:
-      "Retail research on the NGX is scattered across screenshots, spreadsheets and hearsay. PREDICTA pulls market data into one workspace where a stock can be explored, screened, forecast and then honestly evaluated, including when the forecast is wrong.",
+      "Retail research on the Nigerian Exchange is often scattered across screenshots and spreadsheets. PREDICTA brings market data into one workspace where stocks can be explored, screened, and forecast with visible error margins.",
     role: "Solo build: product design, front end, forecasting engine, API proxy",
     stack: [
       "React 18",
@@ -67,15 +68,11 @@ export const projects: Project[] = [
     ],
     features: [
       "Stock explorer across 146 NGX equities with price history charts",
-      "Screener with volatility, return and data-quality filters",
-      "Market movers: gainers, losers, most active, highest volatility",
-      "Forecasting workspace with five models, from persistence to gradient boosting",
-      "Model laboratory running walk-forward backtests with chronological splits",
-      "Anomaly detection on unusual price and volume behaviour",
-      "Portfolio tracker, valuation workbench and investment journal",
-      "Watchlists, alerts and an investment calendar",
-      "CSV import for your own datasets, plus a clearly labelled synthetic demo mode",
-      "Email/password and OAuth sign-in with per-user data isolation",
+      "Screener with volatility, return, and data-quality filters",
+      "Forecasting workspace with five models and walk-forward backtests",
+      "Anomaly detection for unusual price and volume activity",
+      "Portfolio tracker, watchlists, alerts, and investment journal",
+      "CSV dataset import alongside labelled live and synthetic demo modes",
     ],
     status: "Live",
     statusNote:
@@ -99,7 +96,7 @@ export const projects: Project[] = [
     decisions: [
       {
         title: "Uncertainty is part of the interface",
-        body: "Forecasts are presented with approximate intervals and a visible model name, and the README documents the rules the engine follows: chronological train/test separation, no data leakage, and clear provenance for every dataset. A forecast that hides its source is worse than no forecast.",
+        body: "Forecasts display approximate intervals alongside the active model name, backed by chronological train/test splits to prevent data leakage and keep every dataset's origin visible.",
       },
       {
         title: "Keys never reach the browser",
@@ -118,24 +115,21 @@ export const projects: Project[] = [
     tag: "E-commerce",
     year: "2025–2026",
     summary:
-      "A sub-zero streetwear storefront: six products, real cart and wishlist state, product video, and a checkout that is honest about being a demo.",
+      "A sub-zero streetwear storefront featuring product video, persistent cart and wishlist state, and nine routed pages.",
     purpose:
-      "The brand had photography and a visual language but no online home. Generic store templates flattened both. The brief was a storefront that reads like the label: cold, editorial and product-first, with shopping mechanics that actually hold state.",
+      "The brand had photography and a strong visual direction but no online home. Generic store templates flattened both. The goal was an editorial, product-first storefront with shopping mechanics that keep state across visits.",
     role: "Design, front end, brand direction",
     stack: ["React 19", "Vite", "React Router", "Plain CSS", "localStorage"],
     features: [
-      "Nine routed pages: home, shop, product detail, cart, wishlist, checkout, about, contact, FAQ, plus a 404",
-      "Cart with add, remove and quantity updates, persisted to localStorage",
-      "Wishlist with its own persisted state",
-      "Product pages with colour and size selection and a video-first media treatment",
-      "Category tiles and a “just dropped” grid fed by a single product data file",
-      "Responsive header with mobile menu and floating cart",
-      "Toast feedback for cart and wishlist actions",
-      "Demo checkout that states clearly that no card is charged",
+      "Nine routed pages including shop, product detail, cart, wishlist, and checkout",
+      "Cart and wishlist persisted smoothly to localStorage",
+      "Video-first product pages with colour and size selection",
+      "Responsive navigation drawer and floating cart summary",
+      "Clear demo checkout flow with delivery fields and order summary",
     ],
     status: "Live",
     statusNote:
-      "Storefront is live and fully browsable. Checkout is a demo, so card and bank payment are not connected, and the site says so.",
+      "Storefront is live and browsable. Checkout runs in demo mode without live card or bank billing connected.",
     liveUrl: "https://iceeit.vercel.app",
     repoUrl: "https://github.com/elasoruayodeji/iceeit",
     featured: true,
@@ -174,8 +168,8 @@ export const projects: Project[] = [
         body: "Cart and wishlist live in React context backed by localStorage. The first version lost the cart on refresh; persisting it was a small change that removed a whole class of user frustration.",
       },
       {
-        title: "Saying “demo” out loud",
-        body: "The checkout shows delivery fields and order summary, then states plainly that no card is charged and that payment integration is not configured. A storefront that pretends to take money is worse than one that admits it cannot.",
+        title: "Clear demo checkout",
+        body: "The checkout displays delivery fields and an order summary, with a clear notice that it operates in demo mode while live payment integration is unconfigured.",
       },
     ],
   },
@@ -224,8 +218,8 @@ export const projects: Project[] = [
         body: "Services, projects, team members and articles each have their own interface in a single content module. Adding a service is a data edit, not a page rebuild, which is what a real corporate site needs to stay maintainable.",
       },
       {
-        title: "Honesty as a design constraint",
-        body: "Because the company is fictional, the site carries that disclosure in the README and here. The craft is the point; the client is not.",
+        title: "Disclosure as a spec piece",
+        body: "VANTAGE is a fictional firm built purely as a design and architecture exercise, and that is stated plainly in the site overview.",
       },
     ],
   },
@@ -246,17 +240,15 @@ export const projects: Project[] = [
       "Gallery built from real apartment photography, with captions and lightbox-style viewing",
       "Apartment selector supporting more than one unit from a shared data model",
       "Amenities, location and neighbourhood context sections",
-      "Booking call-to-action routed to WhatsApp rather than a fake availability engine",
+      "Booking call-to-action routed directly to WhatsApp for fast enquiries",
       "All editable copy, contact details and gallery metadata in one content file",
     ],
     status: "Live",
     statusNote:
-      "Live. Nightly rate is intentionally left unset in the content file, so the site says the rate is available on request instead of inventing a price.",
+      "Live site. Nightly rates are marked “available on request” so pricing stays accurate with the host.",
     liveUrl: "https://tolu-space-2-apartment.vercel.app",
     repoUrl: "https://github.com/elasoruayodeji/Tolu-space-2-apartment-",
     featured: true,
-    relationship:
-      "Engagement type not confirmed, so no client claim is made on this page.",
     cover: {
       src: "/images/work/tolu-space/01.jpg",
       alt: "Tolu's Space homepage showing the apartment interior with a warm, editorial layout",
@@ -296,6 +288,7 @@ export const projects: Project[] = [
     statusNote:
       "Paused, not finished. The language model the pipeline depended on was deprecated, so the project stopped rather than silently degrading. Model fallback and AI-routed commands were planned, not built.",
     featured: false,
+    archive: true,
     cover: {
       src: "/images/work/dex/01.jpg",
       alt: "DEX terminal window showing a running voice assistant session",
@@ -311,12 +304,12 @@ export const projects: Project[] = [
     ],
     decisions: [
       {
-        title: "A shape, not a chat box",
-        body: "The orb exists to make the assistant feel ambient. It is small, draggable and stays out of the way until it is spoken to, a deliberate contrast with full-panel chat interfaces.",
+        title: "Ambient orb interface",
+        body: "The orb exists to make the assistant feel ambient. It is small, draggable and stays out of the way until spoken to—contrast to full-panel chat windows.",
       },
       {
-        title: "Stopping was the honest option",
-        body: "When the underlying model was retired, the voice pipeline broke. Rather than swap in a model the routing logic was not designed for, the project was parked with its limitations written down.",
+        title: "Clean pause",
+        body: "When the underlying language model was deprecated, the voice pipeline was paused with its architecture documented until a replacement routing model is wired in.",
       },
     ],
   },
@@ -345,6 +338,7 @@ export const projects: Project[] = [
     repoUrl:
       "https://github.com/elasoruayodeji/student-feedback-reporting-system",
     featured: false,
+    archive: true,
     cover: {
       src: "/images/work/ftc-ikoyi/01.jpg",
       alt: "FTC student feedback portal landing screen",
@@ -357,8 +351,8 @@ export const projects: Project[] = [
         body: "Apps Script plus Sheets means no server to keep alive and no database to pay for, and the staff already know how to open, sort and filter a spreadsheet. For a school without a technical team, that trade was the right one.",
       },
       {
-        title: "States, not just a submit button",
-        body: "Loading, success, failure and reset were designed up front. The first feedback system of this kind usually fails at exactly that point: the user presses send and nothing tells them whether it worked.",
+        title: "Clear submission feedback",
+        body: "Loading, success, failure, and reset states were designed up front so students always know right away whether their submission went through.",
       },
     ],
   },
@@ -382,8 +376,9 @@ export const projects: Project[] = [
     ],
     status: "Concept build",
     statusNote:
-      "Completed promotional piece. Engagement type is not confirmed, so no client relationship is claimed.",
+      "Completed concept promo and ten-second video piece for an Ikeja Computer Village gadget business.",
     featured: false,
+    archive: true,
     cover: {
       src: "/images/work/hmd-gadgets/poster.jpg",
       alt: "HMD Gadgets promotional video still",

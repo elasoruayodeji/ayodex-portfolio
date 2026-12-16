@@ -21,23 +21,23 @@ export const metadata: Metadata = {
 const steps = [
   {
     n: "01",
-    title: "You send the brief",
-    body: "Fill the form. It opens WhatsApp with everything written out, and you review and send it yourself.",
+    title: "Select your scope and submit",
+    body: "Choose the site type, complexity, add-ons, and budget below. Submitting sends your full brief straight to AYODEX Labs.",
   },
   {
     n: "02",
-    title: "I reply with questions or a scope",
-    body: "Usually within a couple of days. If the brief is unclear, I ask rather than guess.",
+    title: "I reply with questions or a plan",
+    body: "Usually within 24–48 hours. If anything in the brief needs clarity, I ask upfront rather than guessing.",
   },
   {
     n: "03",
-    title: "Agreed scope, price and dates",
-    body: "Nothing is built until those three are written down and you have said yes.",
+    title: "Agreed scope and pricing",
+    body: "Nothing starts until we agree on deliverables, pricing, and communication milestones.",
   },
   {
     n: "04",
     title: "Build, review, hand over",
-    body: "You see the work in progress. Handover includes the code, the deployment and a short walkthrough.",
+    body: "You see progress along the way. Handover includes the source code, deployment, and a short walkthrough.",
   },
 ];
 
@@ -48,12 +48,12 @@ export default function HirePage() {
         <p className="eyebrow">Hire me</p>
         <div className="mt-4 grid gap-8 md:grid-cols-12">
           <h1 className="display md:col-span-7">
-            Tell me what the project has to do.
+            Tell me about your project.
           </h1>
           <div className="md:col-span-4 md:col-start-9 md:pb-2">
             <p className="lede">
-              This form is for commissioned work. Describe the job, the budget
-              you have in mind, and how you&apos;d like to be reached.
+              Pick the project scope, budget range, and preferred contact method
+              below to send a structured brief.
             </p>
             <p className="mt-4 text-[0.85rem] leading-relaxed text-muted">
               For anything else, whether a question, a correction or a hello, the{" "}
@@ -113,6 +113,14 @@ export default function HirePage() {
                   </a>
                 </li>
                 <li>
+                  <a
+                    href={`tel:+${site.whatsapp.primaryIntl}`}
+                    className="link-underline"
+                  >
+                    Call +{site.whatsapp.primaryIntl}
+                  </a>
+                </li>
+                <li>
                   <a href={`mailto:${site.email}`} className="link-underline">
                     {site.email}
                   </a>
@@ -132,21 +140,19 @@ export default function HirePage() {
           <div className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-5">
               <h2 className="display-sm max-w-[22ch]">
-                What I take on, and what I turn down.
+                Best-fit projects.
               </h2>
             </div>
             <div className="md:col-span-6 md:col-start-7">
               <div className="prose-block text-[0.95rem]">
                 <p>
-                  I take on a small number of builds at a time, usually
-                  websites, storefronts and focused web applications. Work I can
-                  finish properly and hand over cleanly.
+                  I take on a focused number of builds at a time—mainly business
+                  sites, storefronts, and custom web applications that I can
+                  design, build, and hand over cleanly.
                 </p>
                 <p>
-                  I turn down projects where the scope is still moving weekly,
-                  where there is no one able to make a decision, or where the
-                  budget cannot cover the work described. Saying no early is
-                  fairer than disappearing mid-build.
+                  Projects move smoothest when there is a clear decision-maker,
+                  a defined goal, and a budget matched to the requested scope.
                 </p>
               </div>
               <Link href="/work" className="link-quiet mt-6 inline-block text-[0.9rem] font-medium">

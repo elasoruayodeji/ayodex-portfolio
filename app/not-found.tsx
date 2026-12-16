@@ -5,7 +5,7 @@ export default function NotFound() {
     <section className="shell flex min-h-[70vh] flex-col justify-center py-20">
       <p className="eyebrow">404</p>
       <h1 className="display mt-4 max-w-[22ch]">
-        This page isn&apos;t here. Something is.
+        Page not found.
       </h1>
       <p className="lede mt-6 max-w-[46ch]">
         The link may be old, mistyped, or pointing at a project that moved. The
@@ -40,7 +40,7 @@ export default function NotFound() {
             <Link href="/contact" className="link-underline text-ink">
               Tell me
             </Link>{" "}
-            and I will fix it. Broken links are a bug, not a preference.
+            and I will fix it right away.
           </p>
         </div>
       </div>

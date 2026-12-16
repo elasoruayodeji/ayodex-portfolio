@@ -29,3 +29,14 @@ export function normaliseUrl(value: string) {
   if (!trimmed) return "";
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
+
+export function phoneToWhatsAppUrl(value: string) {
+  const digits = value.replace(/[^\d]/g, "");
+  if (digits.length < 7) return "";
+  // Normalise local Nigerian 11-digit numbers (080..., 081..., 090..., 070...)
+  const intl =
+    digits.length === 11 && digits.startsWith("0")
+      ? `234${digits.slice(1)}`
+      : digits;
+  return `https://wa.me/${intl}`;
+}

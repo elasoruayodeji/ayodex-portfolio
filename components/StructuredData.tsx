@@ -12,6 +12,7 @@ export function StructuredData() {
     name: site.name,
     alternateName: site.brand,
     url: site.url,
+    image: `${site.url}${site.logo}`,
     email: `mailto:${site.email}`,
     jobTitle: "Independent developer and creative technologist",
     description:
@@ -34,8 +35,9 @@ export function StructuredData() {
     "@id": `${site.url}/#website`,
     url: site.url,
     name: `${site.brand}.`,
+    image: `${site.url}${site.logo}`,
     description:
-      "Portfolio of Elasoru Solomon Ayodeji: websites, storefronts, web applications and digital experiments.",
+      "AYODEX Labs: web design and full-stack product engineering by Elasoru Solomon Ayodeji.",
     inLanguage: "en",
     publisher: { "@id": `${site.url}/#person` },
     author: { "@id": `${site.url}/#person` },
@@ -50,7 +52,6 @@ export function StructuredData() {
     genre: project.category,
     keywords: project.stack.join(", "),
     creator: { "@id": `${site.url}/#person` },
-    dateCreated: project.year,
     ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
   }));
 

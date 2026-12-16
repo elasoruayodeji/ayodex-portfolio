@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Work | AYODEX Labs",
     description:
-      "Selected projects with verified detail: what each one does, what was built, and where it stands.",
+      "Selected projects: what each one does, how it was built, and where it stands.",
     url: "/work",
     images: ["/og.png"],
   },
@@ -29,11 +29,11 @@ export default function WorkPage() {
         <div className="cta-panel flex flex-col gap-6 p-8 md:flex-row md:items-center md:justify-between md:p-12">
           <div>
             <h2 className="display-sm max-w-[24ch]">
-              There is a project-shaped gap on this page.
+              Have a project in mind?
             </h2>
             <p className="mt-3 max-w-[46ch] text-[0.925rem] text-ink-3">
-              I take on a small number of builds at a time. If yours is one of
-              them, tell me what it needs to do.
+              I take on a focused number of builds at a time. Share what you
+              need and I&apos;ll help scope it cleanly.
             </p>
           </div>
           <Link href="/hire" className="btn shrink-0">

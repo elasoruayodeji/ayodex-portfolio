@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "NODE_ENV=production npm run build && NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 node .next/standalone/server.js",
-    "build": "next build",
+    "dev": "NODE_ENV=production npm run build && NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 node --env-file-if-exists=.env.local .next/standalone/server.js",
+    "build": "node scripts/build-static.mjs",
     "postbuild": "if [ -d .next/standalone ]; then cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/; fi",
     "start": "PORT=${PORT:-3000} HOSTNAME=0.0.0.0 node .next/standalone/server.js",
     "lint": "eslint",
-    "build:static": "STATIC_EXPORT=1 next build",
+    "build:static": "node scripts/build-static.mjs --static",
     "serve:static": "node .freecode/static-server.mjs"
   },
   "dependencies": {

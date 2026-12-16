@@ -132,7 +132,7 @@ async function createInteractionWithRetry(
   steps: InteractionStep[],
 ) {
   let lastError: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     try {
       return await ai.interactions.create({
         model: MODEL_ID,
@@ -154,10 +154,8 @@ async function createInteractionWithRetry(
       if (status >= 400 && status < 500 && status !== 429) {
         throw error;
       }
-      if (attempt < 2) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, 450 * (attempt + 1)),
-        );
+      if (attempt < 1) {
+        await new Promise((resolve) => setTimeout(resolve, 350));
       }
     }
   }

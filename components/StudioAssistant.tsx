@@ -89,10 +89,14 @@ export function StudioAssistant() {
     setError(null);
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 35000);
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           messages: nextHistory.map((m) => ({ role: m.role, text: m.text })),
         }),
@@ -131,11 +135,16 @@ export function StudioAssistant() {
       if (data.readyToSendLead && !leadSent) {
         setShowBriefForm(true);
       }
-    } catch {
+    } catch (err) {
+      const timedOut =
+        err instanceof DOMException && err.name === "AbortError";
       setError(
-        "Network error reaching the assistant. You can message Ayodeji directly via WhatsApp or Start a project.",
+        timedOut
+          ? "The assistant took too long to reply. Please try sending your message again, or reach Ayodeji directly via WhatsApp or Start a project."
+          : "Network error reaching the assistant. You can message Ayodeji directly via WhatsApp or Start a project.",
       );
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   }

@@ -24,30 +24,30 @@ export default function InspirationPage() {
 
   return (
     <>
-      <section className="shell pt-12 pb-8 md:pt-16">
-        <p className="eyebrow">Inspiration</p>
-        <div className="mt-4 grid gap-6 md:grid-cols-12 md:items-end">
-          <h1 className="display md:col-span-8">
-            A map of what shaped the work.
-          </h1>
-          <div className="md:col-span-4 md:pb-2">
-            <p className="lede">
-              Every builder is shaped by the people, ideas and work that
-              challenge them to grow.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section
-        className="band-ivory band-y py-10 md:py-14"
-        aria-labelledby="tree-heading"
+        className="band-ivory pt-5 pb-8 md:pt-7 md:pb-10"
+        aria-labelledby="tree-page-heading"
       >
         <div className="shell">
-          <h2 id="tree-heading" className="sr-only">
-            The inspiration tree: presence, roots and three inspirations
-          </h2>
-          <InspirationTree me={me} />
+          <div className="flex flex-col gap-2 border-b border-hair pb-4 md:flex-row md:items-end md:justify-between md:gap-6">
+            <div>
+              <p className="eyebrow">Inspiration</p>
+              <h1
+                id="tree-page-heading"
+                className="display-sm mt-1.5 text-[clamp(1.45rem,2.6vw,2.15rem)]"
+              >
+                A map of what shaped the work.
+              </h1>
+            </div>
+            <p className="max-w-[36ch] text-[0.875rem] leading-snug text-ink-3 md:text-right">
+              Rooted in curiosity, shaped by craft. Select any portrait on the
+              tree to read more.
+            </p>
+          </div>
+
+          <div className="mt-3 md:mt-4">
+            <InspirationTree me={me} />
+          </div>
         </div>
       </section>
 

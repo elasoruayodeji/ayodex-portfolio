@@ -6,182 +6,261 @@ import { useEffect, useId, useRef, useState } from "react";
 import { branches, type InfluenceEntry } from "@/lib/inspiration";
 
 /**
- * The inspiration tree.
- *
- * One SVG carries the drawing (roots, trunk, branches, twigs, leaves) and each
- * inspiration portrait is an HTML button positioned over its branch tip with
- * CSS percentages. That split keeps the artwork as vector paths that can be
- * drawn with stroke-dashoffset, while the portraits stay real focusable
- * buttons with real links inside them.
- *
- * Growth is driven by one CSS custom property per stroke, `--len`, holding
- * each path's own `getTotalLength()`. A shared keyframe animates
- * stroke-dashoffset from that length to zero, so every limb unfolds at its own
- * scale and the timing reads as growth rather than a wipe.
- *
- * Geometry lives in a fixed 1000x620 viewBox. Desktop shows the whole frame;
- * mobile swaps to a shorter frame and a per-branch rail layout (see the CSS),
- * so nothing has to be shrunk into illegibility.
+ * The inspiration tree, inspired by expressive ink-and-botanical tree art:
+ * wide flared trunk base, calligraphic looping roots with fine grass tufts,
+ * interwoven main boughs, a central arched canopy crown, and fine forked twigs
+ * fanning into three portrait tips.
  */
 
 type Tip = {
   entry: InfluenceEntry;
-  /** Which way the label reads on desktop. */
   align: "left" | "right" | "centre";
-  /** Desktop anchor, in 1000x620 viewBox units. */
+  /** Desktop anchor, in 1000x560 viewBox units. */
   x: number;
   y: number;
-  /** Mobile anchor, in 420x960 viewBox units. */
+  /** Mobile anchor, in 420x680 viewBox units. */
   mx: number;
   my: number;
   delay: number;
 };
 
-/** A single leaf shape, reused at every size. */
-const LEAF = "M 0 0 C 8 -10, 20 -9, 24 0 C 20 9, 8 10, 0 0 Z";
+const LEAF_BODY = "M 0 0 C 7 -8, 18 -7, 22 0 C 18 7, 7 8, 0 0 Z";
+const LEAF_VEIN = "M 2 0 Q 11 -0.6 19 0";
 
-/* ---------- desktop geometry: a wide 1000x620 tree ---------- */
+/* ---------- desktop geometry: 1000x560 expressive ink canopy ---------- */
 
-/* Trunk centreline, shared by the trunk path and its branches. */
 const TRUNK_X = 500;
-const TRUNK_BASE = 470;
+const TRUNK_BASE = 442;
+
+/** Wide organic flare at the root collar tapering into interwoven upper forks. */
+const trunkPath = `M 442 ${TRUNK_BASE}
+  C 474 414, 484 372, 486 322
+  C 488 296, 492 276, 500 264
+  C 508 276, 512 296, 514 322
+  C 516 372, 526 414, 558 ${TRUNK_BASE}
+  C 528 434, 472 434, 442 ${TRUNK_BASE} Z`;
+
+const woodgrainPaths = [
+  "M 474 432 C 486 396, 490 356, 493 296",
+  "M 500 434 C 499 390, 501 344, 500 278",
+  "M 526 432 C 514 396, 510 356, 507 296",
+];
+
+/** Calligraphic looping root scroll + delicate ground rootlets. */
+const roots = [
+  "M 442 442 C 390 464, 342 470, 352 454 C 360 440, 404 452, 450 470",
+  "M 558 442 C 610 464, 658 470, 648 454 C 640 440, 596 452, 550 470",
+  "M 450 470 C 482 480, 518 480, 550 470",
+  "M 468 446 C 446 468, 418 482, 386 492",
+  "M 532 446 C 554 468, 582 482, 614 492",
+];
+
+/** Short angled ink tufts along both sides of the root flare. */
+const groundTufts = [
+  "M 344 446 L 334 432",
+  "M 360 442 L 354 426",
+  "M 378 440 L 376 422",
+  "M 398 438 L 400 422",
+  "M 418 434 L 424 418",
+  "M 582 434 L 576 418",
+  "M 602 438 L 600 422",
+  "M 622 440 L 624 422",
+  "M 640 442 L 646 426",
+  "M 656 446 L 666 432",
+];
 
 /**
- * Each branch is drawn as a quadratic curve leaving the trunk and ending at a
- * tip. `tip` is where the portrait sits, so the curve visibly arrives at it.
+ * Primary interwoven boughs and cascading forked twigs.
+ * Left tip: (205, 236), Centre tip: (500, 128), Right tip: (795, 218).
  */
 const limbs = [
   {
     id: "left",
-    d: `M ${TRUNK_X} 392 C 372 372, 268 340, 212 268`,
-    tip: { x: 212, y: 268 },
+    d: `M ${TRUNK_X + 6} 308 C 464 282, 340 278, 205 236`,
+    tip: { x: 205, y: 236 },
     twigs: [
-      "M 300 356 C 272 316, 250 300, 214 296",
-      "M 356 372 C 344 330, 322 306, 296 288",
+      /* Lower left sweeping bough + fine forks */
+      "M 486 336 C 412 336, 326 322, 236 306",
+      "M 366 328 C 330 338, 294 344, 258 342",
+      "M 310 318 C 284 306, 258 292, 232 276",
+      /* Upper-left fanned canopy branches */
+      "M 402 280 C 362 246, 326 206, 286 154",
+      "M 346 232 C 314 218, 286 204, 260 184",
+      "M 314 190 C 296 172, 276 156, 250 142",
+      "M 364 252 C 366 218, 376 188, 392 158",
+      "M 378 194 C 360 176, 346 160, 336 140",
+      "M 264 252 C 242 232, 224 210, 214 188",
     ],
   },
   {
     id: "right",
-    d: `M ${TRUNK_X} 352 C 628 336, 730 306, 786 236`,
-    tip: { x: 786, y: 236 },
+    d: `M ${TRUNK_X - 6} 316 C 536 284, 660 268, 795 218`,
+    tip: { x: 795, y: 218 },
     twigs: [
-      "M 700 306 C 722 268, 740 250, 784 254",
-      "M 640 328 C 656 292, 678 274, 706 262",
+      /* Lower right sweeping bough + fine forks */
+      "M 514 332 C 588 334, 678 318, 766 298",
+      "M 634 324 C 670 334, 706 340, 742 338",
+      "M 690 314 C 718 302, 744 288, 770 272",
+      /* Upper-right fanned canopy branches */
+      "M 598 272 C 638 238, 674 198, 714 146",
+      "M 654 224 C 686 210, 714 196, 740 176",
+      "M 686 182 C 704 164, 724 148, 750 134",
+      "M 636 244 C 634 210, 624 180, 608 150",
+      "M 622 186 C 640 168, 654 152, 664 132",
+      "M 736 240 C 758 220, 776 198, 786 176",
     ],
   },
   {
     id: "centre",
-    d: `M ${TRUNK_X} 300 C 500 236, 502 190, 500 128`,
+    /* Left half of interwoven centre heart-arch rising to Addy's crown tip */
+    d: "M 496 284 C 462 246, 444 210, 468 182 C 482 166, 496 164, 500 128",
     tip: { x: 500, y: 128 },
     twigs: [
-      "M 500 216 C 462 196, 442 182, 430 158",
-      "M 500 176 C 536 158, 556 142, 568 118",
+      /* Right half of interwoven centre heart-arch */
+      "M 504 284 C 538 246, 556 210, 532 182 C 518 166, 504 164, 500 128",
+      /* Crown offshoots */
+      "M 462 214 C 434 192, 416 170, 404 144",
+      "M 538 214 C 566 192, 584 170, 596 144",
+      "M 476 174 C 458 154, 444 136, 434 114",
+      "M 524 174 C 542 154, 556 136, 566 114",
     ],
   },
 ] as const;
 
-/** Small leaves scattered along the limbs: x, y, rotation, size. */
-const leaves = [
-  [258, 262, -28, 1],
-  [292, 300, 12, 0.85],
-  [330, 322, -8, 0.7],
-  [742, 232, 22, 1],
-  [706, 268, -14, 0.85],
-  [664, 296, 8, 0.7],
-  [466, 128, -30, 0.9],
-  [534, 132, 26, 0.9],
-  [500, 96, 4, 0.7],
-  [430, 152, -40, 0.6],
-  [572, 116, 34, 0.6],
+const canopyWashes = [
+  { cx: 292, cy: 232, rx: 145, ry: 92 },
+  { cx: 500, cy: 152, rx: 162, ry: 98 },
+  { cx: 708, cy: 218, rx: 145, ry: 92 },
 ];
 
-const roots = [
-  "M 500 470 C 470 496, 424 508, 372 522",
-  "M 500 470 C 530 496, 576 508, 628 522",
-  "M 500 470 C 500 500, 498 520, 500 546",
-  "M 424 509 C 392 518, 360 536, 336 556",
-  "M 576 509 C 608 518, 640 536, 664 556",
+const leaves: [number, number, number, number][] = [
+  [286, 154, -135, 0.88],
+  [260, 184, -148, 0.78],
+  [250, 142, -162, 0.74],
+  [392, 158, -72, 0.82],
+  [336, 140, -118, 0.76],
+  [236, 306, 172, 0.84],
+  [258, 342, 160, 0.72],
+  [232, 276, -154, 0.76],
+  [214, 188, -114, 0.74],
+  [714, 146, -45, 0.88],
+  [740, 176, -32, 0.78],
+  [750, 134, -18, 0.74],
+  [608, 150, -108, 0.82],
+  [664, 132, -62, 0.76],
+  [766, 298, 8, 0.84],
+  [742, 338, 20, 0.72],
+  [770, 272, -26, 0.76],
+  [786, 176, -66, 0.74],
+  [404, 144, -124, 0.84],
+  [434, 114, -112, 0.78],
+  [596, 144, -56, 0.84],
+  [566, 114, -68, 0.78],
 ];
 
-const trunkPath = `M ${TRUNK_X - 13} ${TRUNK_BASE}
-  C ${TRUNK_X - 18} 404, ${TRUNK_X - 15} 360, ${TRUNK_X - 9} 300
-  C ${TRUNK_X - 7} 282, ${TRUNK_X - 5} 262, ${TRUNK_X - 4} 244
-  L ${TRUNK_X + 4} 244
-  C ${TRUNK_X + 5} 262, ${TRUNK_X + 7} 282, ${TRUNK_X + 9} 300
-  C ${TRUNK_X + 15} 360, ${TRUNK_X + 18} 404, ${TRUNK_X + 13} ${TRUNK_BASE} Z`;
+const blossomBuds: [number, number, number][] = [
+  [276, 146, 3.0],
+  [242, 136, 2.7],
+  [398, 148, 2.8],
+  [248, 344, 2.8],
+  [724, 138, 3.0],
+  [758, 128, 2.7],
+  [602, 140, 2.8],
+  [752, 340, 2.8],
+  [396, 136, 2.8],
+  [604, 136, 2.8],
+];
 
-/* ---------- mobile geometry: the same tree, drawn tall, 420x960 ---------- */
+/* ---------- mobile geometry: 420x680 expressive ink canopy ---------- */
 
-/*
- * The desktop frame is roughly 1.6:1 landscape. On a phone that becomes a
- * postage stamp, which is why the old build hid it and drew a line instead.
- * This composition is the same subject redrawn for a portrait frame: a long
- * trunk up the centre, three limbs leaving at three heights, and the owner's
- * portrait in the roots at the base. Lives, roots, branches: all present.
- */
+const M_BASE = 548;
 
-const M_X = 210;
-const M_BASE = 806;
+const mobileTrunkPath = `M 176 ${M_BASE}
+  C 194 500, 200 426, 202 354
+  C 203 298, 205 256, 210 226
+  C 215 256, 217 298, 218 354
+  C 220 426, 226 500, 244 ${M_BASE}
+  C 224 542, 196 542, 176 ${M_BASE} Z`;
+
+const mobileWoodgrain = [
+  "M 196 538 C 204 474, 206 408, 208 264",
+  "M 224 538 C 216 474, 214 408, 212 264",
+];
+
+const mobileRoots = [
+  "M 176 548 C 142 566, 108 572, 116 558 C 122 548, 152 558, 184 574",
+  "M 244 548 C 278 566, 312 572, 304 558 C 298 548, 268 558, 236 574",
+  "M 184 574 C 202 582, 218 582, 236 574",
+  "M 188 554 C 166 574, 136 592, 104 606",
+  "M 232 554 C 254 574, 284 592, 316 606",
+];
+
+const mobileTufts = [
+  "M 110 548 L 102 536",
+  "M 128 544 L 124 530",
+  "M 148 540 L 146 526",
+  "M 272 540 L 274 526",
+  "M 292 544 L 296 530",
+  "M 310 548 L 318 536",
+];
 
 const mobileLimbs = [
   {
     id: "top",
-    d: "M 210 322 C 254 292, 282 238, 300 176",
-    tip: { x: 300, y: 176 },
+    d: "M 208 238 C 244 214, 280 178, 298 124",
+    tip: { x: 298, y: 124 },
     twigs: [
-      "M 246 302 C 268 270, 276 248, 300 234",
-      "M 224 338 C 252 338, 270 322, 278 302",
+      "M 212 238 C 246 204, 238 176, 210 156",
+      "M 208 238 C 174 204, 182 176, 210 156",
+      "M 248 216 C 276 196, 298 182, 326 170",
+      "M 186 218 C 162 198, 144 180, 128 158",
     ],
   },
   {
     id: "middle",
-    d: "M 210 470 C 156 452, 128 404, 122 350",
-    tip: { x: 122, y: 350 },
+    d: "M 214 342 C 168 324, 134 294, 118 248",
+    tip: { x: 118, y: 248 },
     twigs: [
-      "M 178 456 C 152 428, 148 406, 124 400",
-      "M 198 492 C 172 484, 150 468, 140 446",
+      "M 176 326 C 146 310, 122 298, 90 292",
+      "M 188 332 C 176 300, 164 280, 148 258",
+      "M 142 308 C 122 320, 102 326, 82 324",
     ],
   },
   {
     id: "low",
-    d: "M 210 634 C 264 614, 296 578, 300 522",
-    tip: { x: 300, y: 522 },
+    d: "M 206 444 C 252 426, 286 400, 298 362",
+    tip: { x: 298, y: 362 },
     twigs: [
-      "M 250 618 C 274 592, 282 568, 302 558",
-      "M 228 662 C 256 662, 274 648, 282 628",
+      "M 244 428 C 274 414, 300 404, 330 402",
+      "M 232 434 C 246 406, 260 388, 276 372",
+      "M 278 414 C 296 424, 316 428, 336 426",
     ],
   },
 ] as const;
 
-const mobileLeaves = [
-  [300, 234, 20, 0.9],
-  [274, 264, -18, 0.75],
-  [322, 206, -34, 0.6],
-  [124, 400, -24, 0.9],
-  [148, 432, 18, 0.75],
-  [98, 372, -40, 0.6],
-  [302, 558, 24, 0.9],
-  [278, 588, -16, 0.75],
-  [326, 534, -30, 0.6],
-  [248, 300, -46, 0.55],
-  [178, 456, 34, 0.55],
-  [252, 616, -38, 0.55],
+const mobileCanopyWashes = [
+  { cx: 256, cy: 148, rx: 105, ry: 72 },
+  { cx: 145, cy: 266, rx: 95, ry: 68 },
+  { cx: 268, cy: 378, rx: 95, ry: 64 },
 ];
 
-const mobileRoots = [
-  "M 210 806 C 176 836, 136 852, 92 872",
-  "M 210 806 C 244 836, 284 852, 328 872",
-  "M 210 806 C 210 846, 208 878, 208 918",
-  "M 152 848 C 126 866, 104 884, 86 906",
-  "M 268 848 C 294 866, 316 884, 334 906",
+const mobileLeaves: [number, number, number, number][] = [
+  [326, 170, -18, 0.8],
+  [128, 158, -138, 0.84],
+  [90, 292, 174, 0.8],
+  [148, 258, -116, 0.74],
+  [82, 324, 166, 0.7],
+  [330, 402, 8, 0.8],
+  [276, 372, -52, 0.72],
+  [336, 426, 18, 0.7],
 ];
 
-const mobileTrunkPath = `M ${M_X - 9} ${M_BASE}
-  C ${M_X - 15} 720, ${M_X - 12} 620, ${M_X - 8} 520
-  C ${M_X - 6} 440, ${M_X - 5} 384, ${M_X - 4} 330
-  L ${M_X + 4} 330
-  C ${M_X + 5} 384, ${M_X + 6} 440, ${M_X + 8} 520
-  C ${M_X + 12} 620, ${M_X + 15} 720, ${M_X + 9} ${M_BASE} Z`;
+const mobileBuds: [number, number, number][] = [
+  [334, 168, 2.7],
+  [120, 152, 2.7],
+  [82, 290, 2.7],
+  [338, 400, 2.7],
+];
 
 export function InspirationTree({ me }: { me?: string | null }) {
   const uid = useId().replace(/[:]/g, "");
@@ -208,12 +287,6 @@ export function InspirationTree({ me }: { me?: string | null }) {
     };
   }, [open]);
 
-  /*
-   * Mobile limb per branch: Addy (engineering) on the highest limb, Elon
-   * (ambition) on the middle limb reaching left, Mr Bayo (craft) on the low
-   * limb reaching right. Alternating sides keeps the portraits clear of the
-   * trunk and of each other on a narrow screen.
-   */
   const mobileLimbsFor = { craft: 0, ideas: 1, people: 2 } as const;
 
   const tips: Tip[] = branches.map((branch) => {
@@ -228,7 +301,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
       mx: mobile.tip.x,
       my: mobile.tip.y,
       delay:
-        branch.side === "centre" ? 1.5 : branch.side === "left" ? 1.85 : 2.15,
+        branch.side === "centre" ? 1.2 : branch.side === "left" ? 1.4 : 1.6,
     };
   });
 
@@ -236,43 +309,54 @@ export function InspirationTree({ me }: { me?: string | null }) {
 
   return (
     <div ref={treeRef} className={`tree tree--${uid}`}>
-      {/*
-        The frame is exactly the drawing's box, on both compositions, and all
-        percentage-positioned pieces (root, portraits) sit inside it. Without
-        this the percentages resolve against the whole section, which includes
-        the detail card below, and every portrait drifts downward.
-      */}
       <div className="tree-frame">
-        {/* ---------- desktop drawing ---------- */}
+        {/* ---------- desktop drawing (1000x560) ---------- */}
         <div className="tree-canvas tree-canvas--desktop" aria-hidden="true">
           <svg
-            viewBox="0 0 1000 620"
+            viewBox="0 0 1000 560"
             className="tree-svg"
             preserveAspectRatio="xMidYMid meet"
             role="presentation"
           >
             <defs>
               <linearGradient id={`${uid}-trunk`} x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.78" />
-                <stop offset="1" stopColor="var(--brand)" stopOpacity="0.95" />
+                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.92" />
+                <stop offset="0.6" stopColor="var(--brand)" stopOpacity="0.98" />
+                <stop offset="1" stopColor="var(--brand-ink)" stopOpacity="0.94" />
               </linearGradient>
               <radialGradient id={`${uid}-ground`} cx="50%" cy="50%" r="50%">
-                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.1" />
+                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.11" />
+                <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={`${uid}-canopy`} cx="50%" cy="50%" r="50%">
+                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.06" />
+                <stop offset="0.65" stopColor="var(--brand)" stopOpacity="0.025" />
                 <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
               </radialGradient>
             </defs>
 
-            {/* soft ground shadow under the root system */}
-            <ellipse
-              cx="500"
-              cy="530"
-              rx="250"
-              ry="54"
-              fill={`url(#${uid}-ground)`}
-              className="tree-ground"
-            />
+            {/* canopy silhouettes + ground shadow */}
+            <g className="tree-ground">
+              {canopyWashes.map((wash) => (
+                <ellipse
+                  key={`${wash.cx}-${wash.cy}`}
+                  cx={wash.cx}
+                  cy={wash.cy}
+                  rx={wash.rx}
+                  ry={wash.ry}
+                  fill={`url(#${uid}-canopy)`}
+                />
+              ))}
+              <ellipse
+                cx="500"
+                cy="476"
+                rx="255"
+                ry="42"
+                fill={`url(#${uid}-ground)`}
+              />
+            </g>
 
-            {/* roots, drawn first */}
+            {/* calligraphic roots + grass tufts */}
             <g className="tree-limbs tree-limbs--roots">
               {roots.map((d, i) => (
                 <path
@@ -280,20 +364,40 @@ export function InspirationTree({ me }: { me?: string | null }) {
                   d={d}
                   pathLength={1}
                   className="tree-stroke tree-stroke--root"
-                  style={{ animationDelay: `${0.05 + i * 0.09}s` }}
+                  style={{ animationDelay: `${0.04 + i * 0.06}s` }}
+                />
+              ))}
+              {groundTufts.map((d, i) => (
+                <path
+                  key={d}
+                  d={d}
+                  pathLength={1}
+                  className="tree-stroke tree-stroke--tuft"
+                  style={{ animationDelay: `${0.32 + i * 0.025}s` }}
                 />
               ))}
             </g>
 
-            {/* trunk: a tapered wedge rather than a line, so it has weight */}
+            {/* flared trunk + woodgrain */}
             <path
               d={trunkPath}
               fill={`url(#${uid}-trunk)`}
               className="tree-trunk"
-              style={{ animationDelay: "0.55s" }}
+              style={{ animationDelay: "0.35s" }}
             />
+            <g className="tree-limbs">
+              {woodgrainPaths.map((d, i) => (
+                <path
+                  key={d}
+                  d={d}
+                  pathLength={1}
+                  className="tree-stroke tree-stroke--grain"
+                  style={{ animationDelay: `${0.62 + i * 0.07}s` }}
+                />
+              ))}
+            </g>
 
-            {/* branches */}
+            {/* interwoven boughs + twigs */}
             <g className="tree-limbs">
               {limbs.map((limb, i) => (
                 <g key={limb.id}>
@@ -301,7 +405,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
                     d={limb.d}
                     pathLength={1}
                     className="tree-stroke tree-stroke--branch"
-                    style={{ animationDelay: `${1.05 + i * 0.22}s` }}
+                    style={{ animationDelay: `${0.74 + i * 0.14}s` }}
                   />
                   {limb.twigs.map((d, j) => (
                     <path
@@ -310,7 +414,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
                       pathLength={1}
                       className="tree-stroke tree-stroke--twig"
                       style={{
-                        animationDelay: `${1.55 + i * 0.22 + j * 0.1}s`,
+                        animationDelay: `${1.02 + i * 0.1 + j * 0.04}s`,
                       }}
                     />
                   ))}
@@ -318,48 +422,75 @@ export function InspirationTree({ me }: { me?: string | null }) {
               ))}
             </g>
 
-            {/* leaves */}
+            {/* veined leaves + buds */}
             <g className="tree-leaves">
               {leaves.map(([x, y, rot, scale], i) => (
-                <path
+                <g
                   key={`${x}-${y}`}
-                  d="M 0 0 C 8 -10, 20 -9, 24 0 C 20 9, 8 10, 0 0 Z"
                   transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}
                   className="tree-leaf"
-                  style={{ animationDelay: `${1.85 + i * 0.055}s` }}
+                  style={{ animationDelay: `${1.32 + i * 0.028}s` }}
+                >
+                  <path d={LEAF_BODY} className="tree-leaf-body" />
+                  <path d={LEAF_VEIN} className="tree-leaf-vein" />
+                </g>
+              ))}
+              {blossomBuds.map(([cx, cy, r], i) => (
+                <circle
+                  key={`${cx}-${cy}`}
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                  className="tree-bud"
+                  style={{ animationDelay: `${1.6 + i * 0.035}s` }}
                 />
               ))}
             </g>
           </svg>
         </div>
 
-        {/* ---------- mobile drawing: the same tree, drawn tall ---------- */}
+        {/* ---------- mobile drawing (420x680) ---------- */}
         <div className="tree-canvas tree-canvas--mobile" aria-hidden="true">
           <svg
-            viewBox="0 0 420 960"
+            viewBox="0 0 420 680"
             className="tree-svg"
             preserveAspectRatio="xMidYMid meet"
             role="presentation"
           >
             <defs>
               <linearGradient id={`${uid}-m-trunk`} x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.78" />
-                <stop offset="1" stopColor="var(--brand)" stopOpacity="0.95" />
+                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.92" />
+                <stop offset="1" stopColor="var(--brand-ink)" stopOpacity="0.95" />
               </linearGradient>
               <radialGradient id={`${uid}-m-ground`} cx="50%" cy="50%" r="50%">
                 <stop offset="0" stopColor="var(--brand)" stopOpacity="0.12" />
                 <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
               </radialGradient>
+              <radialGradient id={`${uid}-m-canopy`} cx="50%" cy="50%" r="50%">
+                <stop offset="0" stopColor="var(--brand)" stopOpacity="0.06" />
+                <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
+              </radialGradient>
             </defs>
 
-            <ellipse
-              cx="210"
-              cy="866"
-              rx="176"
-              ry="46"
-              fill={`url(#${uid}-m-ground)`}
-              className="tree-ground"
-            />
+            <g className="tree-ground">
+              {mobileCanopyWashes.map((wash) => (
+                <ellipse
+                  key={`${wash.cx}-${wash.cy}`}
+                  cx={wash.cx}
+                  cy={wash.cy}
+                  rx={wash.rx}
+                  ry={wash.ry}
+                  fill={`url(#${uid}-m-canopy)`}
+                />
+              ))}
+              <ellipse
+                cx="210"
+                cy="584"
+                rx="168"
+                ry="40"
+                fill={`url(#${uid}-m-ground)`}
+              />
+            </g>
 
             <g className="tree-limbs">
               {mobileRoots.map((d, i) => (
@@ -368,7 +499,16 @@ export function InspirationTree({ me }: { me?: string | null }) {
                   d={d}
                   pathLength={1}
                   className="tree-stroke tree-stroke--root"
-                  style={{ animationDelay: `${0.05 + i * 0.09}s` }}
+                  style={{ animationDelay: `${0.04 + i * 0.06}s` }}
+                />
+              ))}
+              {mobileTufts.map((d, i) => (
+                <path
+                  key={d}
+                  d={d}
+                  pathLength={1}
+                  className="tree-stroke tree-stroke--tuft"
+                  style={{ animationDelay: `${0.32 + i * 0.03}s` }}
                 />
               ))}
             </g>
@@ -377,8 +517,19 @@ export function InspirationTree({ me }: { me?: string | null }) {
               d={mobileTrunkPath}
               fill={`url(#${uid}-m-trunk)`}
               className="tree-trunk"
-              style={{ animationDelay: "0.55s" }}
+              style={{ animationDelay: "0.35s" }}
             />
+            <g className="tree-limbs">
+              {mobileWoodgrain.map((d, i) => (
+                <path
+                  key={d}
+                  d={d}
+                  pathLength={1}
+                  className="tree-stroke tree-stroke--grain"
+                  style={{ animationDelay: `${0.62 + i * 0.07}s` }}
+                />
+              ))}
+            </g>
 
             <g className="tree-limbs">
               {mobileLimbs.map((limb, i) => (
@@ -387,7 +538,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
                     d={limb.d}
                     pathLength={1}
                     className="tree-stroke tree-stroke--branch"
-                    style={{ animationDelay: `${1.05 + i * 0.22}s` }}
+                    style={{ animationDelay: `${0.74 + i * 0.14}s` }}
                   />
                   {limb.twigs.map((d, j) => (
                     <path
@@ -396,7 +547,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
                       pathLength={1}
                       className="tree-stroke tree-stroke--twig"
                       style={{
-                        animationDelay: `${1.55 + i * 0.22 + j * 0.1}s`,
+                        animationDelay: `${1.02 + i * 0.1 + j * 0.05}s`,
                       }}
                     />
                   ))}
@@ -406,12 +557,24 @@ export function InspirationTree({ me }: { me?: string | null }) {
 
             <g className="tree-leaves">
               {mobileLeaves.map(([x, y, rot, scale], i) => (
-                <path
+                <g
                   key={`${x}-${y}`}
-                  d={LEAF}
                   transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}
                   className="tree-leaf"
-                  style={{ animationDelay: `${1.85 + i * 0.055}s` }}
+                  style={{ animationDelay: `${1.32 + i * 0.03}s` }}
+                >
+                  <path d={LEAF_BODY} className="tree-leaf-body" />
+                  <path d={LEAF_VEIN} className="tree-leaf-vein" />
+                </g>
+              ))}
+              {mobileBuds.map(([cx, cy, r], i) => (
+                <circle
+                  key={`${cx}-${cy}`}
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                  className="tree-bud"
+                  style={{ animationDelay: `${1.6 + i * 0.04}s` }}
                 />
               ))}
             </g>
@@ -445,13 +608,14 @@ export function InspirationTree({ me }: { me?: string | null }) {
             return (
               <li
                 key={tip.entry.id}
+                data-open={isOpen ? "true" : undefined}
                 className={`tree-tip tree-tip--${tip.align}`}
                 style={
                   {
                     "--x": `${(tip.x / 1000) * 100}%`,
-                    "--y": `${(tip.y / 620) * 100}%`,
+                    "--y": `${(tip.y / 560) * 100}%`,
                     "--mx": `${(tip.mx / 420) * 100}%`,
-                    "--my": `${(tip.my / 960) * 100}%`,
+                    "--my": `${(tip.my / 680) * 100}%`,
                     "--delay": `${tip.delay}s`,
                   } as React.CSSProperties
                 }
@@ -522,11 +686,7 @@ export function InspirationTree({ me }: { me?: string | null }) {
         </ul>
       </div>
 
-      {/*
-        On phones the descriptions live here instead of expanding inside the
-        drawing, where they would cover the next branch. The same panel is
-        rendered for desktop inside each tip, so both stay in sync.
-      */}
+      {/* Mobile detail card */}
       <div className="tree-detail" aria-live="polite">
         <AnimatePresence mode="wait">
           {openEntry ? (

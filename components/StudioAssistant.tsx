@@ -293,7 +293,7 @@ export function StudioAssistant() {
             >
               <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v5A2.5 2.5 0 0 1 13.5 13H9l-3.75 3.25V13A2.5 2.5 0 0 1 4 10.5v-5Z" />
             </svg>
-            <span>Ask AYODEX</span>
+            <span>Ask AI</span>
           </motion.button>
         ) : null}
       </AnimatePresence>

@@ -68,10 +68,30 @@ export function SiteHeader() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
-  const closeMenu = () => setOpenForPath(null);
+  const closeMenu = () => {
+    if (typeof document !== "undefined" && document.body.style.overflow === "hidden") {
+      document.body.style.overflow = "";
+    }
+    setOpenForPath(null);
+  };
+
+  const handleNavClick = (href: string) => {
+    closeMenu();
+    if (typeof window !== "undefined") {
+      const html = document.documentElement;
+      const prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto";
+      if (pathname === href || window.scrollY > 0) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        html.scrollTop = 0;
+        document.body.scrollTop = 0;
+      }
+      html.style.scrollBehavior = prev;
+    }
+  };
 
   const handleCloseButton = () => {
-    setOpenForPath(null);
+    closeMenu();
     window.requestAnimationFrame(() => {
       toggleRef.current?.focus({ preventScroll: true });
     });
@@ -84,7 +104,7 @@ export function SiteHeader() {
           <div className="shell flex h-[4.5rem] items-center justify-between gap-4 sm:gap-6">
             <Link
               href="/"
-              onClick={closeMenu}
+              onClick={() => handleNavClick("/")}
               className="group flex min-h-11 shrink-0 items-center gap-2.5 no-underline"
               aria-label="AYODEX Labs home"
             >
@@ -110,6 +130,7 @@ export function SiteHeader() {
                     <li key={item.href} className="relative">
                       <Link
                         href={item.href}
+                        onClick={() => handleNavClick(item.href)}
                         aria-current={active ? "page" : undefined}
                         className="nav-link inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[0.875rem] font-medium"
                       >
@@ -127,7 +148,11 @@ export function SiteHeader() {
                   );
                 })}
                 <li>
-                  <Link href="/hire" className="btn btn-sm whitespace-nowrap shrink-0">
+                  <Link
+                    href="/hire"
+                    onClick={() => handleNavClick("/hire")}
+                    className="btn btn-sm whitespace-nowrap shrink-0"
+                  >
                     Start a project
                   </Link>
                 </li>
@@ -137,7 +162,7 @@ export function SiteHeader() {
             <div className="flex shrink-0 items-center gap-2 md:hidden">
               <Link
                 href="/hire"
-                onClick={closeMenu}
+                onClick={() => handleNavClick("/hire")}
                 className="btn btn-sm whitespace-nowrap shrink-0"
               >
                 Hire
@@ -187,7 +212,7 @@ export function SiteHeader() {
               <div className="shell flex h-[4.5rem] items-center justify-between gap-4">
                 <Link
                   href="/"
-                  onClick={closeMenu}
+                  onClick={() => handleNavClick("/")}
                   className="group flex min-h-11 shrink-0 items-center gap-2.5 no-underline"
                   aria-label="AYODEX Labs home"
                 >
@@ -247,7 +272,7 @@ export function SiteHeader() {
                         >
                           <Link
                             href={item.href}
-                            onClick={closeMenu}
+                            onClick={() => handleNavClick(item.href)}
                             aria-current={active ? "page" : undefined}
                             className="flex min-h-14 items-center justify-between py-3.5 no-underline"
                           >
@@ -268,7 +293,7 @@ export function SiteHeader() {
                 <div className="mt-8 space-y-3">
                   <Link
                     href="/hire"
-                    onClick={closeMenu}
+                    onClick={() => handleNavClick("/hire")}
                     className="btn w-full justify-center"
                   >
                     Start a project

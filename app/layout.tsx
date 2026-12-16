@@ -7,6 +7,7 @@ import { BackToTop } from "@/components/BackToTop";
 import { StudioAssistant } from "@/components/StudioAssistant";
 import { StructuredData } from "@/components/StructuredData";
 import { MotionProvider } from "@/components/MotionProvider";
+import { RouteScrollReset } from "@/components/RouteScrollReset";
 import { site } from "@/lib/site";
 
 /*
@@ -90,10 +91,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={accent.variable}>
+    <html lang="en" data-scroll-behavior="smooth" className={accent.variable}>
       <body>
         <StructuredData />
         <MotionProvider>
+          <RouteScrollReset />
           <a className="skip-link" href="#main">
             Skip to content
           </a>

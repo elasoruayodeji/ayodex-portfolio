@@ -1,0 +1,43 @@
+# AYODEX Labs
+
+> Web design and full-stack product studio run by Elasoru Solomon Ayodeji, based in Nigeria and working remotely worldwide.
+
+AYODEX Labs designs and engineers fast websites, e-commerce storefronts, and custom web applications using React, Next.js, TypeScript, and modern CSS.
+
+## Quick Facts
+
+- **Studio Name:** AYODEX Labs
+- **Founder & Developer:** Elasoru Solomon Ayodeji
+- **Tagline:** Design. Engineering. Delivery.
+- **Location:** Nigeria (remote delivery worldwide)
+- **Website:** https://www.ayodexlabs.kdns.fr/
+- **Email:** elasoruayodeji@gmail.com
+- **WhatsApp:** https://wa.me/2348142485613 (08142485613)
+- **GitHub:** https://github.com/elasoruayodeji
+
+## Services
+
+- **Websites:** Business, corporate, personal, portfolio, and landing pages built for mobile speed and clarity.
+- **Storefronts:** E-commerce experiences with product video, persistent cart and wishlist state, and WhatsApp or checkout flows.
+- **Web applications:** Custom React and Next.js interfaces, dashboards, multi-step forms, and API-backed tools.
+- **Redesigns & fixes:** Typography, layout, responsive mobile repairs, and performance improvements for existing sites.
+
+## Key Pages
+
+- [Home](https://www.ayodexlabs.kdns.fr/): Overview, featured work, services, and approach.
+- [Work](https://www.ayodexlabs.kdns.fr/work/): Portfolio index and detailed case studies.
+- [About](https://www.ayodexlabs.kdns.fr/about/): Background, capabilities, and progression.
+- [Start a project](https://www.ayodexlabs.kdns.fr/hire/): Interactive scope selector and project enquiry form.
+- [Inspiration](https://www.ayodexlabs.kdns.fr/inspiration/): People and principles that shape how AYODEX Labs builds.
+- [Contact](https://www.ayodexlabs.kdns.fr/contact/): Direct email, WhatsApp, GitHub, and contact form.
+- [Sponsor open work](https://www.ayodexlabs.kdns.fr/support/): Voluntary support page.
+
+## Case Studies
+
+- [PREDICTA](https://www.ayodexlabs.kdns.fr/work/predicta/): Stock research workspace for 146 Nigerian Exchange (NGX) equities with screening, forecasting, backtesting, and an Express API proxy. Status: Live (live data requires an Investo API key; demo mode works without one). Live demo: https://predicta-roan.vercel.app
+- [ICEEIT](https://www.ayodexlabs.kdns.fr/work/iceeit/): Sub-zero streetwear storefront with product video, persistent cart/wishlist state, and nine routed pages. Status: Live (demo checkout without live billing). Live demo: https://iceeit.vercel.app
+- [VANTAGE Engineering Group](https://www.ayodexlabs.kdns.fr/work/vantage/): Nine-page corporate website concept for a multidisciplinary engineering firm. Status: Concept build (fictional firm created as a portfolio exercise). Live demo: https://vantage-engineering-group-limited.vercel.app
+- [Tolu's Space](https://www.ayodexlabs.kdns.fr/work/tolu-space/): Photography-led short-let apartment website in Gbagada, Lagos with WhatsApp booking enquiries. Status: Live. Live demo: https://tolu-space-2-apartment.vercel.app
+- [DEX](https://www.ayodexlabs.kdns.fr/work/dex/): Python Windows desktop voice assistant with a floating orb interface and Vosk wake-word recognition. Status: Paused (underlying LLM deprecated).
+- [FTC Feedback System](https://www.ayodexlabs.kdns.fr/work/ftc-ikoyi/): Zero-infrastructure student feedback portal writing to Google Sheets via Apps Script. Status: Not deployed (code available on GitHub).
+- [HMD Gadgets](https://www.ayodexlabs.kdns.fr/work/hmd-gadgets/): Promotional graphics and a ten-second AI-assisted video ad for a gadget business in Ikeja Computer Village. Status: Concept build.

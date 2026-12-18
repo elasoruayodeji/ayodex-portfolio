@@ -23,7 +23,9 @@ export const site = {
     accountName: "ELASORU SOLOMON AYODEJI",
     accountNumber: "8075690088",
   },
-  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://ayodex-portfolio.vercel.app",
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+    "https://www.ayodexlabs.kdns.fr",
   formspreeEndpoint:
     process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT?.trim() ||
     "https://formspree.io/f/mvkrqagv",
